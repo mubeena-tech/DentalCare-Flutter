@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "258707425749",
+    "project_id": "dental-app-001",
+    "storage_bucket": "dental-app-001.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:258707425749:android:ba8bfe3a67ed5aec08555c",
+        "android_client_info": {
+          "package_name": "com.example.dental_app_001"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAdqPi_nZOlHalVyQS53h4CSz_1h2Jtqvo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
