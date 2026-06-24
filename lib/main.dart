@@ -6,7 +6,16 @@ import 'Screens/home_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
+  await Firebase.initializeApp(
+    options: const FirebaseOptions(
+      apiKey: "AIzaSyBocfAqmZ1amsSTE BLKmzvuGfYwN_XB-1w",
+      authDomain: "dental-app-001.firebaseapp.com",
+      projectId: "dental-app-001",
+      storageBucket: "dental-app-001.firebasestorage.app",
+      messagingSenderId: "258707425749",
+      appId: "1:258707425749:web:a8decff29a8c678e08555c",
+    ),
+  );
   runApp(const MyApp());
 }
 
@@ -26,10 +35,13 @@ class MyApp extends StatelessWidget {
         stream: FirebaseAuth.instance.authStateChanges(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const Scaffold(
+              backgroundColor: Colors.white,
+              body: Center(child: CircularProgressIndicator()),
+            );
           }
           if (snapshot.hasData) {
-            return const HomeScreen();
+            return HomeScreen();
           }
           return const LoginScreen();
         },

@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="dental_app_001"
+        android:label="dental_clinic"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

@@ -1,0 +1,586 @@
+import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:intl/intl.dart';
+
+class PaymentHistoryScreen extends StatefulWidget {
+  const PaymentHistoryScreen({super.key});
+
+  @override
+  State<PaymentHistoryScreen> createState() => _PaymentHistoryScreenState();
+}
+
+class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
+  String _searchQuery = '';
+  String _filterType = 'All';
+  String _timeFilter = 'Overall';
+
+  final List<String> _timeFilters = ['Overall', 'Today', 'Yesterday', 'Weekly', 'Monthly'];
+
+  bool _isInTimeRange(DateTime date) {
+    final now = DateTime.now();
+    final todayStart = DateTime(now.year, now.month, now.day);
+    final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+    switch (_timeFilter) {
+      case 'Today':
+        return date.isAfter(todayStart.subtract(const Duration(seconds: 1))) &&
+            date.isBefore(todayEnd.add(const Duration(seconds: 1)));
+      case 'Yesterday':
+        final yStart = todayStart.subtract(const Duration(days: 1));
+        final yEnd = DateTime(yStart.year, yStart.month, yStart.day, 23, 59, 59);
+        return date.isAfter(yStart.subtract(const Duration(seconds: 1))) &&
+            date.isBefore(yEnd.add(const Duration(seconds: 1)));
+      case 'Weekly':
+        final weekStart = todayStart.subtract(Duration(days: now.weekday - 1));
+        return date.isAfter(weekStart.subtract(const Duration(seconds: 1)));
+      case 'Monthly':
+        final monthStart = DateTime(now.year, now.month, 1);
+        return date.isAfter(monthStart.subtract(const Duration(seconds: 1)));
+      default:
+        return true;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final uid = FirebaseAuth.instance.currentUser!.uid;
+
+    return Scaffold(
+      backgroundColor: Colors.grey.shade100,
+      appBar: AppBar(
+        backgroundColor: Colors.blue.shade700,
+        title: const Text(
+          'Payment History',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
+        iconTheme: const IconThemeData(color: Colors.white),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(110),
+          child: Column(
+            children: [
+              // Search + payment filter
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        onChanged: (value) =>
+                            setState(() => _searchQuery = value.toLowerCase()),
+                        decoration: InputDecoration(
+                          hintText: 'Search patient...',
+                          hintStyle: const TextStyle(color: Colors.white70),
+                          prefixIcon: const Icon(Icons.search, color: Colors.white70),
+                          filled: true,
+                          fillColor: Colors.white.withOpacity(0.2),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: _filterType,
+                          icon: const Icon(Icons.filter_list, color: Colors.white),
+                          dropdownColor: Colors.blue.shade700,
+                          items: ['All', 'Cash', 'Online']
+                              .map((e) => DropdownMenuItem(
+                            value: e,
+                            child: Text(e,
+                                style: const TextStyle(color: Colors.white)),
+                          ))
+                              .toList(),
+                          onChanged: (value) =>
+                              setState(() => _filterType = value!),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // Time filter tabs
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: _timeFilters.map((filter) {
+                      final isSelected = _timeFilter == filter;
+                      return GestureDetector(
+                        onTap: () => setState(() => _timeFilter = filter),
+                        child: Container(
+                          margin: const EdgeInsets.only(right: 8),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? Colors.white
+                                : Colors.white.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            filter,
+                            style: TextStyle(
+                              color: isSelected
+                                  ? Colors.blue.shade700
+                                  : Colors.white,
+                              fontWeight: isSelected
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      body: StreamBuilder<QuerySnapshot>(
+        stream: FirebaseFirestore.instance
+            .collection('payments')
+            .where('doctorId', isEqualTo: uid)
+            .orderBy('createdAt', descending: true)
+            .snapshots(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+            return const Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.payment, size: 64, color: Colors.grey),
+                  SizedBox(height: 16),
+                  Text('No payment records found'),
+                ],
+              ),
+            );
+          }
+
+          // Filter by time + search + payment type
+          final allPayments = snapshot.data!.docs.where((doc) {
+            final data = doc.data() as Map<String, dynamic>;
+            final date = (data['date'] as Timestamp?)?.toDate() ?? DateTime.now();
+            final patientName = (data['patientName'] ?? '').toLowerCase();
+            final method = data['paymentMethod'] ?? 'Cash';
+
+            if (!_isInTimeRange(date)) return false;
+            if (_searchQuery.isNotEmpty && !patientName.contains(_searchQuery)) return false;
+            if (_filterType == 'Cash' && method != 'Cash') return false;
+            if (_filterType == 'Online' && method == 'Cash') return false;
+            return true;
+          }).toList();
+
+          // Calculate totals
+          double totalAll = 0, totalCash = 0, totalOnline = 0;
+          for (var doc in allPayments) {
+            final data = doc.data() as Map<String, dynamic>;
+            final amount = (data['amount'] ?? 0).toDouble();
+            final method = data['paymentMethod'] ?? 'Cash';
+            totalAll += amount;
+            if (method == 'Cash') totalCash += amount;
+            else totalOnline += amount;
+          }
+
+          return Column(
+            children: [
+              // Summary card
+              Container(
+                margin: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Colors.green.shade600, Colors.green.shade400],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '$_timeFilter Revenue',
+                              style: const TextStyle(
+                                  color: Colors.white70, fontSize: 13),
+                            ),
+                            Text(
+                              '₹${totalAll.toStringAsFixed(0)}',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 28,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Text(
+                          '${allPayments.length} payments',
+                          style: const TextStyle(
+                              color: Colors.white70, fontSize: 13),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Column(
+                              children: [
+                                const Icon(Icons.currency_rupee,
+                                    color: Colors.white, size: 18),
+                                const Text('Cash',
+                                    style: TextStyle(
+                                        color: Colors.white70, fontSize: 12)),
+                                Text('₹${totalCash.toStringAsFixed(0)}',
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 16)),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Column(
+                              children: [
+                                const Icon(Icons.qr_code_scanner,
+                                    color: Colors.white, size: 18),
+                                const Text('Online',
+                                    style: TextStyle(
+                                        color: Colors.white70, fontSize: 12)),
+                                Text('₹${totalOnline.toStringAsFixed(0)}',
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 16)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+              // Payment list
+              Expanded(
+                child: allPayments.isEmpty
+                    ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.payment,
+                          size: 64, color: Colors.grey.shade300),
+                      const SizedBox(height: 16),
+                      Text(
+                        'No payments for $_timeFilter',
+                        style: TextStyle(color: Colors.grey.shade500),
+                      ),
+                    ],
+                  ),
+                )
+                    : ListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: allPayments.length,
+                  itemBuilder: (context, index) {
+                    final doc = allPayments[index];
+                    final data = doc.data() as Map<String, dynamic>;
+                    final amount = (data['amount'] ?? 0).toDouble();
+                    final method = data['paymentMethod'] ?? 'Cash';
+                    final patientName = data['patientName'] ?? 'Unknown';
+                    final date = (data['date'] as Timestamp?)
+                        ?.toDate() ??
+                        DateTime.now();
+                    final details = data['paymentDetails'] ?? '';
+                    final isCash = method == 'Cash';
+
+                    return Card(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: isCash
+                              ? Colors.green.shade100
+                              : method == 'Both'
+                              ? Colors.purple.shade100
+                              : Colors.blue.shade100,
+                          child: Icon(
+                            isCash
+                                ? Icons.currency_rupee
+                                : method == 'Both'
+                                ? Icons.compare_arrows
+                                : Icons.qr_code_scanner,
+                            color: isCash
+                                ? Colors.green
+                                : method == 'Both'
+                                ? Colors.purple
+                                : Colors.blue,
+                          ),
+                        ),
+                        title: Text(
+                          patientName,
+                          style: const TextStyle(
+                              fontWeight: FontWeight.bold),
+                        ),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(DateFormat('dd MMM yyyy, hh:mm a')
+                                .format(date)),
+                            if (details.isNotEmpty)
+                              Text(details,
+                                  style: TextStyle(
+                                      fontSize: 11,
+                                      color: Colors.grey.shade600)),
+                          ],
+                        ),
+                        trailing: Text(
+                          '₹${amount.toStringAsFixed(0)}',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: isCash ? Colors.green : Colors.blue,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+// ========== PATIENT PAYMENT DETAILS SCREEN ==========
+class PatientPaymentDetailsScreen extends StatelessWidget {
+  final String patientId;
+  final String patientName;
+
+  const PatientPaymentDetailsScreen({
+    super.key,
+    required this.patientId,
+    required this.patientName,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.grey.shade100,
+      appBar: AppBar(
+        backgroundColor: Colors.blue.shade700,
+        title: Text(
+          'Payments - $patientName',
+          style: const TextStyle(
+              color: Colors.white, fontWeight: FontWeight.bold),
+        ),
+        iconTheme: const IconThemeData(color: Colors.white),
+      ),
+      body: StreamBuilder<QuerySnapshot>(
+        stream: FirebaseFirestore.instance
+            .collection('payments')
+            .where('patientId', isEqualTo: patientId)
+            .orderBy('createdAt', descending: true)
+            .snapshots(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+            return const Center(child: Text('No payment records found'));
+          }
+
+          final payments = snapshot.data!.docs;
+          double totalCash = 0, totalOnline = 0, totalAmount = 0;
+
+          for (var doc in payments) {
+            final data = doc.data() as Map<String, dynamic>;
+            final amount = (data['amount'] ?? 0).toDouble();
+            final method = data['paymentMethod'] ?? 'Cash';
+            totalAmount += amount;
+            if (method == 'Cash') totalCash += amount;
+            else totalOnline += amount;
+          }
+
+          return Column(
+            children: [
+              Container(
+                margin: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                      colors: [Colors.blue, Colors.lightBlue]),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Total Amount',
+                            style:
+                            TextStyle(color: Colors.white, fontSize: 16)),
+                        Text('₹${totalAmount.toStringAsFixed(0)}',
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold)),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Column(
+                              children: [
+                                const Text('Cash',
+                                    style:
+                                    TextStyle(color: Colors.white70)),
+                                Text('₹${totalCash.toStringAsFixed(0)}',
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold)),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Column(
+                              children: [
+                                const Text('Online',
+                                    style:
+                                    TextStyle(color: Colors.white70)),
+                                Text('₹${totalOnline.toStringAsFixed(0)}',
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: payments.length,
+                  itemBuilder: (context, index) {
+                    final data =
+                    payments[index].data() as Map<String, dynamic>;
+                    final amount = (data['amount'] ?? 0).toDouble();
+                    final method = data['paymentMethod'] ?? 'Cash';
+                    final date = (data['date'] as Timestamp?)?.toDate() ??
+                        DateTime.now();
+                    final details = data['paymentDetails'] ?? '';
+                    final isCash = method == 'Cash';
+
+                    return Card(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: isCash
+                              ? Colors.green.shade100
+                              : Colors.purple.shade100,
+                          child: Icon(
+                            isCash
+                                ? Icons.currency_rupee
+                                : Icons.qr_code_scanner,
+                            color: isCash ? Colors.green : Colors.purple,
+                          ),
+                        ),
+                        title: Text(
+                          isCash ? 'Cash Payment' : 'Online Payment',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(DateFormat('dd MMM yyyy, hh:mm a')
+                                .format(date)),
+                            if (details.isNotEmpty)
+                              Text(details,
+                                  style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.grey.shade600)),
+                          ],
+                        ),
+                        trailing: Text(
+                          '₹${amount.toStringAsFixed(0)}',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: isCash ? Colors.green : Colors.purple,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

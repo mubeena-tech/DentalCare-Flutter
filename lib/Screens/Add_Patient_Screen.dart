@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'quick_appointment_screen.dart';
 
 class AddPatientScreen extends StatefulWidget {
   const AddPatientScreen({super.key});
@@ -20,6 +21,17 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
   String _patientType = 'New';
   bool _isLoading = false;
 
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _ageController.dispose();
+    _phoneController.dispose();
+    _addressController.dispose();
+    _allergiesController.dispose();
+    _medicalHistoryController.dispose();
+    super.dispose();
+  }
+
   Future<void> _savePatient() async {
     if (_nameController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -30,7 +42,9 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
     setState(() => _isLoading = true);
     try {
       final uid = FirebaseAuth.instance.currentUser!.uid;
-      await FirebaseFirestore.instance.collection('patients').add({
+
+      // Save patient first
+      final docRef = await FirebaseFirestore.instance.collection('patients').add({
         'name': _nameController.text.trim(),
         'age': _ageController.text.trim(),
         'phone': _phoneController.text.trim(),
@@ -42,16 +56,73 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
         'doctorId': uid,
         'createdAt': Timestamp.now(),
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Patient added successfully!')),
-      );
-      Navigator.pop(context);
+
+      final savedPatientId = docRef.id;
+      final savedPatientName = _nameController.text.trim();
+
+      if (mounted) {
+        // Show dialog asking for appointment
+        final shouldAddAppointment = await showDialog<bool>(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            title: const Text(
+              'Patient Added!',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            content: Text(
+              'Would you like to add an appointment for $savedPatientName?',
+              style: const TextStyle(fontSize: 14),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('No, Later'),
+              ),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(context, true),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue.shade700,
+                ),
+                child: const Text(
+                  'Yes, Add Appointment',
+                  style: TextStyle(color: Colors.white),
+                ),
+              ),
+            ],
+          ),
+        );
+
+        if (shouldAddAppointment == true) {
+          // Navigate to quick appointment screen with pre-filled patient data
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (context) => QuickAppointmentScreen(
+                patientId: savedPatientId,
+                patientName: savedPatientName,
+              ),
+            ),
+          );
+        } else {
+          // Just go back to patient list
+          Navigator.pop(context, true);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Patient added successfully!')),
+          );
+        }
+      }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: ${e.toString()}')),
+        );
+      }
+      setState(() => _isLoading = false);
     }
-    setState(() => _isLoading = false);
   }
 
   @override
