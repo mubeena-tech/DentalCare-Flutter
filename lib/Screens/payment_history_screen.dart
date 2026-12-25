@@ -4,7 +4,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
 
 class PaymentHistoryScreen extends StatefulWidget {
-  const PaymentHistoryScreen({super.key});
+  // FIX: accept optional doctorId so receptionist can view doctor's payments
+  final String? doctorId;
+  const PaymentHistoryScreen({super.key, this.doctorId});
 
   @override
   State<PaymentHistoryScreen> createState() => _PaymentHistoryScreenState();
@@ -15,7 +17,13 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
   String _filterType = 'All';
   String _timeFilter = 'Overall';
 
-  final List<String> _timeFilters = ['Overall', 'Today', 'Yesterday', 'Weekly', 'Monthly'];
+  final List<String> _timeFilters = [
+    'Overall',
+    'Today',
+    'Yesterday',
+    'Weekly',
+    'Monthly'
+  ];
 
   bool _isInTimeRange(DateTime date) {
     final now = DateTime.now();
@@ -28,11 +36,13 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
             date.isBefore(todayEnd.add(const Duration(seconds: 1)));
       case 'Yesterday':
         final yStart = todayStart.subtract(const Duration(days: 1));
-        final yEnd = DateTime(yStart.year, yStart.month, yStart.day, 23, 59, 59);
+        final yEnd =
+        DateTime(yStart.year, yStart.month, yStart.day, 23, 59, 59);
         return date.isAfter(yStart.subtract(const Duration(seconds: 1))) &&
             date.isBefore(yEnd.add(const Duration(seconds: 1)));
       case 'Weekly':
-        final weekStart = todayStart.subtract(Duration(days: now.weekday - 1));
+        final weekStart =
+        todayStart.subtract(Duration(days: now.weekday - 1));
         return date.isAfter(weekStart.subtract(const Duration(seconds: 1)));
       case 'Monthly':
         final monthStart = DateTime(now.year, now.month, 1);
@@ -44,7 +54,8 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final uid = FirebaseAuth.instance.currentUser!.uid;
+    // FIX: use passed doctorId if available, otherwise fall back to current user
+    final uid = widget.doctorId ?? FirebaseAuth.instance.currentUser!.uid;
 
     return Scaffold(
       backgroundColor: Colors.grey.shade100,
@@ -59,7 +70,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
           preferredSize: const Size.fromHeight(110),
           child: Column(
             children: [
-              // Search + payment filter
+              // Search + filter row
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
                 child: Row(
@@ -71,13 +82,16 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                         decoration: InputDecoration(
                           hintText: 'Search patient...',
                           hintStyle: const TextStyle(color: Colors.white70),
-                          prefixIcon: const Icon(Icons.search, color: Colors.white70),
+                          prefixIcon:
+                          const Icon(Icons.search, color: Colors.white70),
                           filled: true,
                           fillColor: Colors.white.withOpacity(0.2),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: BorderSide.none,
                           ),
+                          contentPadding: const EdgeInsets.symmetric(
+                              vertical: 10, horizontal: 12),
                         ),
                         style: const TextStyle(color: Colors.white),
                       ),
@@ -92,13 +106,15 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<String>(
                           value: _filterType,
-                          icon: const Icon(Icons.filter_list, color: Colors.white),
+                          icon: const Icon(Icons.filter_list,
+                              color: Colors.white),
                           dropdownColor: Colors.blue.shade700,
                           items: ['All', 'Cash', 'Online']
                               .map((e) => DropdownMenuItem(
                             value: e,
                             child: Text(e,
-                                style: const TextStyle(color: Colors.white)),
+                                style: const TextStyle(
+                                    color: Colors.white)),
                           ))
                               .toList(),
                           onChanged: (value) =>
@@ -122,7 +138,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                         child: Container(
                           margin: const EdgeInsets.only(right: 8),
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 6),
+                              horizontal: 14, vertical: 6),
                           decoration: BoxDecoration(
                             color: isSelected
                                 ? Colors.white
@@ -152,15 +168,51 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
         ),
       ),
       body: StreamBuilder<QuerySnapshot>(
+        // FIX: query by correct doctorId (works for both doctor and receptionist)
+        // FIX: only show status == 'paid' to exclude pending tasks accidentally saved
         stream: FirebaseFirestore.instance
             .collection('payments')
             .where('doctorId', isEqualTo: uid)
+            .where('status', isEqualTo: 'paid')
             .orderBy('createdAt', descending: true)
             .snapshots(),
         builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            final err = snapshot.error.toString();
+            if (err.contains('index') || err.contains('Index')) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.hourglass_top,
+                          size: 48, color: Colors.orange),
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Setting up database index...\nThis takes about 1-2 minutes.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 16),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Check Android Studio debug console for a Firebase link and click it.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            fontSize: 13, color: Colors.grey.shade600),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+            return Center(child: Text('Error: $err'));
+          }
+
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
+
           if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
             return const Center(
               child: Column(
@@ -174,29 +226,36 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
             );
           }
 
-          // Filter by time + search + payment type
           final allPayments = snapshot.data!.docs.where((doc) {
             final data = doc.data() as Map<String, dynamic>;
-            final date = (data['date'] as Timestamp?)?.toDate() ?? DateTime.now();
+
+            // FIX: use createdAt as primary, fall back to date field
+            final date = (data['createdAt'] as Timestamp?)?.toDate() ??
+                (data['date'] as Timestamp?)?.toDate() ??
+                DateTime.now();
+
             final patientName = (data['patientName'] ?? '').toLowerCase();
             final method = data['paymentMethod'] ?? 'Cash';
 
             if (!_isInTimeRange(date)) return false;
-            if (_searchQuery.isNotEmpty && !patientName.contains(_searchQuery)) return false;
+            if (_searchQuery.isNotEmpty &&
+                !patientName.contains(_searchQuery)) return false;
             if (_filterType == 'Cash' && method != 'Cash') return false;
             if (_filterType == 'Online' && method == 'Cash') return false;
             return true;
           }).toList();
 
-          // Calculate totals
           double totalAll = 0, totalCash = 0, totalOnline = 0;
           for (var doc in allPayments) {
             final data = doc.data() as Map<String, dynamic>;
             final amount = (data['amount'] ?? 0).toDouble();
             final method = data['paymentMethod'] ?? 'Cash';
             totalAll += amount;
-            if (method == 'Cash') totalCash += amount;
-            else totalOnline += amount;
+            if (method == 'Cash') {
+              totalCash += amount;
+            } else {
+              totalOnline += amount;
+            }
           }
 
           return Column(
@@ -216,23 +275,25 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '$_timeFilter Revenue',
-                              style: const TextStyle(
-                                  color: Colors.white70, fontSize: 13),
-                            ),
-                            Text(
-                              '₹${totalAll.toStringAsFixed(0)}',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 28,
-                                fontWeight: FontWeight.bold,
+                        Flexible(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '$_timeFilter Revenue',
+                                style: const TextStyle(
+                                    color: Colors.white70, fontSize: 13),
                               ),
-                            ),
-                          ],
+                              Text(
+                                '₹${totalAll.toStringAsFixed(0)}',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                         Text(
                           '${allPayments.length} payments',
@@ -258,11 +319,13 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                                 const Text('Cash',
                                     style: TextStyle(
                                         color: Colors.white70, fontSize: 12)),
-                                Text('₹${totalCash.toStringAsFixed(0)}',
-                                    style: const TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 16)),
+                                Text(
+                                  '₹${totalCash.toStringAsFixed(0)}',
+                                  style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 15),
+                                ),
                               ],
                             ),
                           ),
@@ -282,11 +345,13 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                                 const Text('Online',
                                     style: TextStyle(
                                         color: Colors.white70, fontSize: 12)),
-                                Text('₹${totalOnline.toStringAsFixed(0)}',
-                                    style: const TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 16)),
+                                Text(
+                                  '₹${totalOnline.toStringAsFixed(0)}',
+                                  style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 15),
+                                ),
                               ],
                             ),
                           ),
@@ -309,75 +374,115 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                       const SizedBox(height: 16),
                       Text(
                         'No payments for $_timeFilter',
-                        style: TextStyle(color: Colors.grey.shade500),
+                        style:
+                        TextStyle(color: Colors.grey.shade500),
                       ),
                     ],
                   ),
                 )
                     : ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding:
+                  const EdgeInsets.symmetric(horizontal: 16),
                   itemCount: allPayments.length,
                   itemBuilder: (context, index) {
                     final doc = allPayments[index];
                     final data = doc.data() as Map<String, dynamic>;
                     final amount = (data['amount'] ?? 0).toDouble();
                     final method = data['paymentMethod'] ?? 'Cash';
-                    final patientName = data['patientName'] ?? 'Unknown';
-                    final date = (data['date'] as Timestamp?)
-                        ?.toDate() ??
-                        DateTime.now();
+                    final patientName =
+                        data['patientName'] ?? 'Unknown';
+
+                    // FIX: use createdAt for display too
+                    final date =
+                        (data['createdAt'] as Timestamp?)?.toDate() ??
+                            (data['date'] as Timestamp?)?.toDate() ??
+                            DateTime.now();
+
                     final details = data['paymentDetails'] ?? '';
                     final isCash = method == 'Cash';
+                    final isBoth = method == 'Both';
 
                     return Card(
                       margin: const EdgeInsets.only(bottom: 10),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: isCash
-                              ? Colors.green.shade100
-                              : method == 'Both'
-                              ? Colors.purple.shade100
-                              : Colors.blue.shade100,
-                          child: Icon(
-                            isCash
-                                ? Icons.currency_rupee
-                                : method == 'Both'
-                                ? Icons.compare_arrows
-                                : Icons.qr_code_scanner,
-                            color: isCash
-                                ? Colors.green
-                                : method == 'Both'
-                                ? Colors.purple
-                                : Colors.blue,
-                          ),
-                        ),
-                        title: Text(
-                          patientName,
-                          style: const TextStyle(
-                              fontWeight: FontWeight.bold),
-                        ),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Row(
+                          crossAxisAlignment:
+                          CrossAxisAlignment.start,
                           children: [
-                            Text(DateFormat('dd MMM yyyy, hh:mm a')
-                                .format(date)),
-                            if (details.isNotEmpty)
-                              Text(details,
-                                  style: TextStyle(
-                                      fontSize: 11,
-                                      color: Colors.grey.shade600)),
+                            CircleAvatar(
+                              backgroundColor: isCash
+                                  ? Colors.green.shade100
+                                  : isBoth
+                                  ? Colors.purple.shade100
+                                  : Colors.blue.shade100,
+                              child: Icon(
+                                isCash
+                                    ? Icons.currency_rupee
+                                    : isBoth
+                                    ? Icons.compare_arrows
+                                    : Icons.qr_code_scanner,
+                                color: isCash
+                                    ? Colors.green
+                                    : isBoth
+                                    ? Colors.purple
+                                    : Colors.blue,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment:
+                                CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    patientName,
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 15),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    DateFormat('dd MMM yyyy')
+                                        .format(date),
+                                    style: TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.grey.shade600),
+                                  ),
+                                  Text(
+                                    DateFormat('hh:mm a').format(date),
+                                    style: TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.grey.shade600),
+                                  ),
+                                  if (details.isNotEmpty)
+                                    Text(
+                                      details,
+                                      style: TextStyle(
+                                          fontSize: 11,
+                                          color: Colors.grey.shade500),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '₹${amount.toStringAsFixed(0)}',
+                              style: TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.bold,
+                                color: isCash
+                                    ? Colors.green
+                                    : isBoth
+                                    ? Colors.purple
+                                    : Colors.blue,
+                              ),
+                            ),
                           ],
-                        ),
-                        trailing: Text(
-                          '₹${amount.toStringAsFixed(0)}',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: isCash ? Colors.green : Colors.blue,
-                          ),
                         ),
                       ),
                     );
@@ -413,6 +518,7 @@ class PatientPaymentDetailsScreen extends StatelessWidget {
           'Payments - $patientName',
           style: const TextStyle(
               color: Colors.white, fontWeight: FontWeight.bold),
+          overflow: TextOverflow.ellipsis,
         ),
         iconTheme: const IconThemeData(color: Colors.white),
       ),
@@ -420,6 +526,7 @@ class PatientPaymentDetailsScreen extends StatelessWidget {
         stream: FirebaseFirestore.instance
             .collection('payments')
             .where('patientId', isEqualTo: patientId)
+            .where('status', isEqualTo: 'paid')
             .orderBy('createdAt', descending: true)
             .snapshots(),
         builder: (context, snapshot) {
@@ -438,8 +545,11 @@ class PatientPaymentDetailsScreen extends StatelessWidget {
             final amount = (data['amount'] ?? 0).toDouble();
             final method = data['paymentMethod'] ?? 'Cash';
             totalAmount += amount;
-            if (method == 'Cash') totalCash += amount;
-            else totalOnline += amount;
+            if (method == 'Cash') {
+              totalCash += amount;
+            } else {
+              totalOnline += amount;
+            }
           }
 
           return Column(
@@ -458,13 +568,15 @@ class PatientPaymentDetailsScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text('Total Amount',
-                            style:
-                            TextStyle(color: Colors.white, fontSize: 16)),
-                        Text('₹${totalAmount.toStringAsFixed(0)}',
-                            style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold)),
+                            style: TextStyle(
+                                color: Colors.white, fontSize: 16)),
+                        Text(
+                          '₹${totalAmount.toStringAsFixed(0)}',
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 12),
@@ -482,11 +594,13 @@ class PatientPaymentDetailsScreen extends StatelessWidget {
                                 const Text('Cash',
                                     style:
                                     TextStyle(color: Colors.white70)),
-                                Text('₹${totalCash.toStringAsFixed(0)}',
-                                    style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.bold)),
+                                Text(
+                                  '₹${totalCash.toStringAsFixed(0)}',
+                                  style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold),
+                                ),
                               ],
                             ),
                           ),
@@ -504,11 +618,13 @@ class PatientPaymentDetailsScreen extends StatelessWidget {
                                 const Text('Online',
                                     style:
                                     TextStyle(color: Colors.white70)),
-                                Text('₹${totalOnline.toStringAsFixed(0)}',
-                                    style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.bold)),
+                                Text(
+                                  '₹${totalOnline.toStringAsFixed(0)}',
+                                  style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold),
+                                ),
                               ],
                             ),
                           ),
@@ -520,15 +636,17 @@ class PatientPaymentDetailsScreen extends StatelessWidget {
               ),
               Expanded(
                 child: ListView.builder(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   itemCount: payments.length,
                   itemBuilder: (context, index) {
                     final data =
                     payments[index].data() as Map<String, dynamic>;
                     final amount = (data['amount'] ?? 0).toDouble();
                     final method = data['paymentMethod'] ?? 'Cash';
-                    final date = (data['date'] as Timestamp?)?.toDate() ??
-                        DateTime.now();
+                    final date =
+                        (data['createdAt'] as Timestamp?)?.toDate() ??
+                            (data['date'] as Timestamp?)?.toDate() ??
+                            DateTime.now();
                     final details = data['paymentDetails'] ?? '';
                     final isCash = method == 'Cash';
 
@@ -536,41 +654,68 @@ class PatientPaymentDetailsScreen extends StatelessWidget {
                       margin: const EdgeInsets.only(bottom: 12),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12)),
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: isCash
-                              ? Colors.green.shade100
-                              : Colors.purple.shade100,
-                          child: Icon(
-                            isCash
-                                ? Icons.currency_rupee
-                                : Icons.qr_code_scanner,
-                            color: isCash ? Colors.green : Colors.purple,
-                          ),
-                        ),
-                        title: Text(
-                          isCash ? 'Cash Payment' : 'Online Payment',
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        subtitle: Column(
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(DateFormat('dd MMM yyyy, hh:mm a')
-                                .format(date)),
-                            if (details.isNotEmpty)
-                              Text(details,
-                                  style: TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.grey.shade600)),
+                            CircleAvatar(
+                              backgroundColor: isCash
+                                  ? Colors.green.shade100
+                                  : Colors.purple.shade100,
+                              child: Icon(
+                                isCash
+                                    ? Icons.currency_rupee
+                                    : Icons.qr_code_scanner,
+                                color:
+                                isCash ? Colors.green : Colors.purple,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment:
+                                CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    isCash ? 'Cash Payment' : 'Online Payment',
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 15),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    DateFormat('dd MMM yyyy').format(date),
+                                    style: TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.grey.shade600),
+                                  ),
+                                  Text(
+                                    DateFormat('hh:mm a').format(date),
+                                    style: TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.grey.shade600),
+                                  ),
+                                  if (details.isNotEmpty)
+                                    Text(
+                                      details,
+                                      style: TextStyle(
+                                          fontSize: 11,
+                                          color: Colors.grey.shade500),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '₹${amount.toStringAsFixed(0)}',
+                              style: TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.bold,
+                                color: isCash ? Colors.green : Colors.purple,
+                              ),
+                            ),
                           ],
-                        ),
-                        trailing: Text(
-                          '₹${amount.toStringAsFixed(0)}',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: isCash ? Colors.green : Colors.purple,
-                          ),
                         ),
                       ),
                     );

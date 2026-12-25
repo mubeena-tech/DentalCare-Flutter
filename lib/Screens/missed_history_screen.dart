@@ -20,7 +20,7 @@ class _MissedHistoryScreenState extends State<MissedHistoryScreen> {
       appBar: AppBar(
         backgroundColor: Colors.red.shade700,
         title: const Text(
-          'Missed Appointment History',
+          'Missed Appointments',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
         iconTheme: const IconThemeData(color: Colors.white),
@@ -45,9 +45,19 @@ class _MissedHistoryScreenState extends State<MissedHistoryScreen> {
                 children: [
                   Icon(Icons.phone_missed, size: 64, color: Colors.grey),
                   SizedBox(height: 16),
-                  Text('No missed appointments'),
+                  Text(
+                    'No missed appointments',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
                   SizedBox(height: 8),
-                  Text('Missed appointments will appear here', style: TextStyle(color: Colors.grey)),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 32),
+                    child: Text(
+                      'Missed appointments will appear here',
+                      style: TextStyle(color: Colors.grey),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
                 ],
               ),
             );
@@ -55,7 +65,7 @@ class _MissedHistoryScreenState extends State<MissedHistoryScreen> {
 
           final missedAppointments = snapshot.data!.docs;
           return ListView.builder(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(12),
             itemCount: missedAppointments.length,
             itemBuilder: (context, index) {
               final doc = missedAppointments[index];
@@ -71,10 +81,14 @@ class _MissedHistoryScreenState extends State<MissedHistoryScreen> {
                 ),
                 child: Column(
                   children: [
+                    // Status Header
                     Container(
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
                       decoration: BoxDecoration(
-                        color: isRescheduled ? Colors.green.shade50 : Colors.red.shade50,
+                        color: isRescheduled
+                            ? Colors.green.shade50
+                            : Colors.red.shade50,
                         borderRadius: const BorderRadius.only(
                           topLeft: Radius.circular(12),
                           topRight: Radius.circular(12),
@@ -83,39 +97,61 @@ class _MissedHistoryScreenState extends State<MissedHistoryScreen> {
                       child: Row(
                         children: [
                           Icon(
-                            isRescheduled ? Icons.check_circle : Icons.missed_video_call,
+                            isRescheduled
+                                ? Icons.check_circle
+                                : Icons.missed_video_call,
                             color: isRescheduled ? Colors.green : Colors.red,
-                            size: 20,
+                            size: 18,
                           ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              isRescheduled ? 'Rescheduled' : 'Missed',
-                              style: TextStyle(
-                                color: isRescheduled ? Colors.green : Colors.red,
-                                fontWeight: FontWeight.bold,
-                              ),
+                          const SizedBox(width: 6),
+                          Text(
+                            isRescheduled ? 'Rescheduled' : 'Missed',
+                            style: TextStyle(
+                              color:
+                              isRescheduled ? Colors.green : Colors.red,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
                             ),
                           ),
-                          Text(
-                            DateFormat('dd MMM yyyy, hh:mm a').format(missedDate),
-                            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                          const Spacer(),
+                          // FIX: date split into 2 lines to avoid overflow
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                DateFormat('dd MMM yyyy').format(missedDate),
+                                style: TextStyle(
+                                    fontSize: 11, color: Colors.grey.shade600),
+                              ),
+                              Text(
+                                DateFormat('hh:mm a').format(missedDate),
+                                style: TextStyle(
+                                    fontSize: 11, color: Colors.grey.shade600),
+                              ),
+                            ],
                           ),
                         ],
                       ),
                     ),
+
+                    // Card Body
                     Padding(
                       padding: const EdgeInsets.all(12),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               CircleAvatar(
                                 backgroundColor: Colors.blue.shade100,
+                                radius: 22,
                                 child: Text(
-                                  (data['patientName'] as String)[0].toUpperCase(),
-                                  style: TextStyle(color: Colors.blue.shade700),
+                                  (data['patientName'] as String)[0]
+                                      .toUpperCase(),
+                                  style: TextStyle(
+                                      color: Colors.blue.shade700,
+                                      fontWeight: FontWeight.bold),
                                 ),
                               ),
                               const SizedBox(width: 12),
@@ -127,43 +163,85 @@ class _MissedHistoryScreenState extends State<MissedHistoryScreen> {
                                       data['patientName'] ?? 'Unknown',
                                       style: const TextStyle(
                                         fontWeight: FontWeight.bold,
-                                        fontSize: 16,
+                                        fontSize: 15,
                                       ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    const SizedBox(height: 2),
+                                    // FIX: original date split into 2 lines
+                                    Text(
+                                      'Original: ${DateFormat('dd MMM yyyy').format(originalDate)}',
+                                      style: TextStyle(
+                                          fontSize: 12,
+                                          color: Colors.grey.shade600),
                                     ),
                                     Text(
-                                      'Original: ${DateFormat('dd MMM yyyy, hh:mm a').format(originalDate)}',
-                                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                                      DateFormat('hh:mm a')
+                                          .format(originalDate),
+                                      style: TextStyle(
+                                          fontSize: 12,
+                                          color: Colors.grey.shade600),
                                     ),
                                   ],
                                 ),
                               ),
                             ],
                           ),
-                          if (data['reason'] != null && data['reason'].toString().isNotEmpty)
+
+                          // Reason
+                          if (data['reason'] != null &&
+                              data['reason'].toString().isNotEmpty)
                             Padding(
-                              padding: const EdgeInsets.only(top: 8),
+                              padding: const EdgeInsets.only(top: 10),
                               child: Text(
                                 'Reason: ${data['reason']}',
-                                style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
+                                style: TextStyle(
+                                    fontSize: 13,
+                                    color: Colors.grey.shade700),
                               ),
                             ),
+
+                          // Rescheduled to
                           if (isRescheduled && data['rescheduledTo'] != null)
                             Padding(
-                              padding: const EdgeInsets.only(top: 8),
+                              padding: const EdgeInsets.only(top: 10),
                               child: Container(
-                                padding: const EdgeInsets.all(8),
+                                padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
                                   color: Colors.green.shade50,
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Icon(Icons.event_available, size: 16, color: Colors.green),
+                                    Icon(Icons.event_available,
+                                        size: 16, color: Colors.green),
                                     const SizedBox(width: 8),
                                     Expanded(
-                                      child: Text(
-                                        'Rescheduled to: ${DateFormat('dd MMM yyyy, hh:mm a').format((data['rescheduledTo'] as Timestamp).toDate())}',
-                                        style: TextStyle(fontSize: 12, color: Colors.green.shade700),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                        children: [
+                                          // FIX: rescheduled date split into 2 lines
+                                          Text(
+                                            'Rescheduled to:',
+                                            style: TextStyle(
+                                                fontSize: 12,
+                                                color: Colors.green.shade700,
+                                                fontWeight: FontWeight.bold),
+                                          ),
+                                          Text(
+                                            DateFormat('dd MMM yyyy, hh:mm a')
+                                                .format(
+                                              (data['rescheduledTo']
+                                              as Timestamp)
+                                                  .toDate(),
+                                            ),
+                                            style: TextStyle(
+                                                fontSize: 12,
+                                                color: Colors.green.shade700),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ],

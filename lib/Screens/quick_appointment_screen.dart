@@ -40,29 +40,23 @@ class _QuickAppointmentScreenState extends State<QuickAppointmentScreen> {
 
     if (picked != null) {
       final isSunday = picked.weekday == DateTime.sunday;
-
       if (isSunday && mounted) {
         await showDialog(
           context: context,
           builder: (context) => AlertDialog(
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             title: Row(
               children: [
                 Icon(Icons.warning_amber, color: Colors.orange.shade700),
                 const SizedBox(width: 8),
-                const Text('Clinic Closed on Sunday',
-                    style: TextStyle(fontSize: 16)),
+                const Text('Clinic Closed on Sunday', style: TextStyle(fontSize: 16)),
               ],
             ),
-            content: const Text(
-              'The clinic is closed on Sundays.\nPlease select a different day.',
-            ),
+            content: const Text('The clinic is closed on Sundays.\nPlease select a different day.'),
             actions: [
               TextButton(
                 onPressed: () async {
                   Navigator.pop(context);
-                  // Reopen picker starting from Monday
                   final repicked = await showDatePicker(
                     context: context,
                     initialDate: picked.add(const Duration(days: 1)),
@@ -73,18 +67,15 @@ class _QuickAppointmentScreenState extends State<QuickAppointmentScreen> {
                     setState(() => _selectedDate = repicked);
                   }
                 },
-                child: const Text('Pick Another Day',
-                    style: TextStyle(color: Colors.blue)),
+                child: const Text('Pick Another Day', style: TextStyle(color: Colors.blue)),
               ),
               ElevatedButton(
                 onPressed: () {
                   Navigator.pop(context);
                   setState(() => _selectedDate = picked);
                 },
-                style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.orange.shade700),
-                child: const Text('Continue Anyway',
-                    style: TextStyle(color: Colors.white)),
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.orange.shade700),
+                child: const Text('Continue Anyway', style: TextStyle(color: Colors.white)),
               ),
             ],
           ),
@@ -103,24 +94,19 @@ class _QuickAppointmentScreenState extends State<QuickAppointmentScreen> {
 
     if (picked != null) {
       final isOutsideClinicHours = picked.hour < 9 || picked.hour >= 22;
-
       if (isOutsideClinicHours && mounted) {
         await showDialog(
           context: context,
           builder: (context) => AlertDialog(
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             title: Row(
               children: [
                 Icon(Icons.warning_amber, color: Colors.orange.shade700),
                 const SizedBox(width: 8),
-                const Text('Outside Clinic Hours',
-                    style: TextStyle(fontSize: 16)),
+                const Text('Outside Clinic Hours', style: TextStyle(fontSize: 16)),
               ],
             ),
-            content: const Text(
-              'Clinic hours are 9:00 AM to 10:00 PM.\nThe selected time is outside clinic hours.',
-            ),
+            content: const Text('Clinic hours are 9:00 AM to 10:00 PM.\nThe selected time is outside clinic hours.'),
             actions: [
               TextButton(
                 onPressed: () async {
@@ -133,18 +119,15 @@ class _QuickAppointmentScreenState extends State<QuickAppointmentScreen> {
                     setState(() => _selectedTime = repicked);
                   }
                 },
-                child: const Text('Pick Another Time',
-                    style: TextStyle(color: Colors.blue)),
+                child: const Text('Pick Another Time', style: TextStyle(color: Colors.blue)),
               ),
               ElevatedButton(
                 onPressed: () {
                   Navigator.pop(context);
                   setState(() => _selectedTime = picked);
                 },
-                style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.orange.shade700),
-                child: const Text('Continue Anyway',
-                    style: TextStyle(color: Colors.white)),
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.orange.shade700),
+                child: const Text('Continue Anyway', style: TextStyle(color: Colors.white)),
               ),
             ],
           ),
@@ -159,8 +142,6 @@ class _QuickAppointmentScreenState extends State<QuickAppointmentScreen> {
     setState(() => _isLoading = true);
     try {
       final uid = FirebaseAuth.instance.currentUser!.uid;
-
-      // Ensure patient exists in patients collection
       String resolvedPatientId = widget.patientId;
 
       if (resolvedPatientId.isEmpty) {
@@ -244,198 +225,199 @@ class _QuickAppointmentScreenState extends State<QuickAppointmentScreen> {
         iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            // Patient Info Card
-            Container(
-              width: double.infinity,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 500),
+            child: Padding(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.withOpacity(0.1),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Row(
+              child: Column(
                 children: [
-                  CircleAvatar(
-                    backgroundColor: Colors.blue.shade100,
-                    radius: 25,
-                    child: Text(
-                      widget.patientName[0].toUpperCase(),
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.blue.shade700,
-                      ),
+                  // Patient Info Card
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.1),
+                          blurRadius: 8,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          backgroundColor: Colors.blue.shade100,
+                          radius: 25,
+                          child: Text(
+                            widget.patientName[0].toUpperCase(),
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.blue.shade700,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Selected Patient',
+                                style: TextStyle(fontSize: 12, color: Colors.grey),
+                              ),
+                              Text(
+                                widget.patientName,
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(Icons.check_circle, color: Colors.green.shade700, size: 24),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 16),
-                  Expanded(
+
+                  const SizedBox(height: 16),
+
+                  // Appointment Details Card
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.1),
+                          blurRadius: 8,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'Selected Patient',
-                          style: TextStyle(fontSize: 12, color: Colors.grey),
-                        ),
-                        Text(
-                          widget.patientName,
-                          style: const TextStyle(
-                            fontSize: 18,
+                          'Appointment Details',
+                          style: TextStyle(
+                            fontSize: 16,
                             fontWeight: FontWeight.bold,
+                            color: Colors.blue,
                           ),
+                        ),
+                        const Divider(),
+                        const SizedBox(height: 8),
+                        GestureDetector(
+                          onTap: _selectDate,
+                          child: Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: Colors.grey.shade100,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(Icons.calendar_today, color: Colors.blue.shade700),
+                                const SizedBox(width: 12),
+                                Text(
+                                  DateFormat('dd MMM yyyy').format(_selectedDate),
+                                  style: const TextStyle(fontSize: 16),
+                                ),
+                                const Spacer(),
+                                Icon(Icons.arrow_drop_down, color: Colors.grey.shade600),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        GestureDetector(
+                          onTap: _selectTime,
+                          child: Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: Colors.grey.shade100,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(Icons.access_time, color: Colors.blue.shade700),
+                                const SizedBox(width: 12),
+                                Text(
+                                  _selectedTime.format(context),
+                                  style: const TextStyle(fontSize: 16),
+                                ),
+                                const Spacer(),
+                                Icon(Icons.arrow_drop_down, color: Colors.grey.shade600),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        TextField(
+                          controller: _reasonController,
+                          decoration: const InputDecoration(
+                            labelText: 'Reason for visit',
+                            hintText: 'e.g., Follow-up, Root canal, Cleaning',
+                            border: OutlineInputBorder(),
+                          ),
+                          maxLines: 2,
                         ),
                       ],
                     ),
                   ),
-                  Icon(Icons.check_circle,
-                      color: Colors.green.shade700, size: 24),
+
+                  const SizedBox(height: 24),
+
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: ElevatedButton(
+                      onPressed: _isLoading ? null : _saveAppointment,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.blue.shade700,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: _isLoading
+                          ? const CircularProgressIndicator(color: Colors.white)
+                          : const Text(
+                        'Schedule Appointment',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pushAndRemoveUntil(
+                        context,
+                        MaterialPageRoute(builder: (context) => HomeScreen()),
+                            (route) => false,
+                      );
+                    },
+                    child: const Text('Skip for now'),
+                  ),
+
+                  const SizedBox(height: 24),
                 ],
               ),
             ),
-
-            const SizedBox(height: 16),
-
-            // Appointment Details Card
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.withOpacity(0.1),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Appointment Details',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.blue,
-                    ),
-                  ),
-                  const Divider(),
-                  const SizedBox(height: 8),
-
-                  GestureDetector(
-                    onTap: _selectDate,
-                    child: Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: Colors.grey.shade100,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(Icons.calendar_today,
-                              color: Colors.blue.shade700),
-                          const SizedBox(width: 12),
-                          Text(
-                            DateFormat('dd MMM yyyy').format(_selectedDate),
-                            style: const TextStyle(fontSize: 16),
-                          ),
-                          const Spacer(),
-                          Icon(Icons.arrow_drop_down,
-                              color: Colors.grey.shade600),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-
-                  GestureDetector(
-                    onTap: _selectTime,
-                    child: Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: Colors.grey.shade100,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(Icons.access_time,
-                              color: Colors.blue.shade700),
-                          const SizedBox(width: 12),
-                          Text(
-                            _selectedTime.format(context),
-                            style: const TextStyle(fontSize: 16),
-                          ),
-                          const Spacer(),
-                          Icon(Icons.arrow_drop_down,
-                              color: Colors.grey.shade600),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-
-                  TextField(
-                    controller: _reasonController,
-                    decoration: const InputDecoration(
-                      labelText: 'Reason for visit',
-                      hintText: 'e.g., Follow-up, Root canal, Cleaning',
-                      border: OutlineInputBorder(),
-                    ),
-                    maxLines: 2,
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 24),
-
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: ElevatedButton(
-                onPressed: _isLoading ? null : _saveAppointment,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue.shade700,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: _isLoading
-                    ? const CircularProgressIndicator(color: Colors.white)
-                    : const Text(
-                  'Schedule Appointment',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 16),
-
-            TextButton(
-              onPressed: () {
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (context) => HomeScreen()),
-                      (route) => false,
-                );
-              },
-              child: const Text('Skip for now'),
-            ),
-          ],
+          ),
         ),
       ),
     );

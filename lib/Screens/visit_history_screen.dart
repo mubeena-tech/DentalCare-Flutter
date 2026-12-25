@@ -26,23 +26,22 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
       backgroundColor: Colors.grey.shade100,
       appBar: AppBar(
         backgroundColor: Colors.blue.shade700,
+        // FIX: ellipsis on long patient names
         title: Text(
-          'Visit History - ${widget.patientName}',
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          'History - ${widget.patientName}',
+          style: const TextStyle(
+              color: Colors.white, fontWeight: FontWeight.bold),
+          overflow: TextOverflow.ellipsis,
         ),
         iconTheme: const IconThemeData(color: Colors.white),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(48),
-          child: Container(
+          child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               children: [
-                Expanded(
-                  child: _buildSimpleTab('Prescriptions', 0),
-                ),
-                Expanded(
-                  child: _buildSimpleTab('Treatments', 1),
-                ),
+                Expanded(child: _buildSimpleTab('Prescriptions', 0)),
+                Expanded(child: _buildSimpleTab('Treatments', 1)),
               ],
             ),
           ),
@@ -61,11 +60,7 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
   Widget _buildSimpleTab(String title, int index) {
     final isSelected = _selectedTab == index;
     return GestureDetector(
-      onTap: () {
-        setState(() {
-          _selectedTab = index;
-        });
-      },
+      onTap: () => setState(() => _selectedTab = index),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
@@ -81,7 +76,8 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
           textAlign: TextAlign.center,
           style: TextStyle(
             color: isSelected ? Colors.white : Colors.white70,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+            fontWeight:
+            isSelected ? FontWeight.bold : FontWeight.normal,
             fontSize: 14,
           ),
         ),
@@ -104,28 +100,32 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         }
-
         if (snapshot.hasError) {
           return Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.error_outline, size: 48, color: Colors.grey),
+                const Icon(Icons.error_outline,
+                    size: 48, color: Colors.grey),
                 const SizedBox(height: 16),
-                Text('Error: ${snapshot.error}'),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Text('Error: ${snapshot.error}',
+                      textAlign: TextAlign.center),
+                ),
               ],
             ),
           );
         }
 
         final prescriptions = snapshot.data?.docs ?? [];
-
         if (prescriptions.isEmpty) {
           return const Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.medical_services, size: 48, color: Colors.grey),
+                Icon(Icons.medical_services,
+                    size: 48, color: Colors.grey),
                 SizedBox(height: 16),
                 Text('No prescriptions found'),
               ],
@@ -139,7 +139,9 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
           itemBuilder: (context, index) {
             final doc = prescriptions[index];
             final data = doc.data() as Map<String, dynamic>;
-            final createdAt = (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now();
+            final createdAt =
+                (data['createdAt'] as Timestamp?)?.toDate() ??
+                    DateTime.now();
             return _buildPrescriptionItem(data, createdAt);
           },
         );
@@ -147,7 +149,8 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
     );
   }
 
-  Widget _buildPrescriptionItem(Map<String, dynamic> data, DateTime createdAt) {
+  Widget _buildPrescriptionItem(
+      Map<String, dynamic> data, DateTime createdAt) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
@@ -164,6 +167,7 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Header
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
@@ -175,12 +179,15 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.description, color: Colors.blue, size: 20),
+                const Icon(Icons.description,
+                    color: Colors.blue, size: 20),
                 const SizedBox(width: 8),
+                // FIX: Expanded so date doesn't overflow
                 Expanded(
                   child: Text(
                     'Prescription - ${DateFormat('dd MMM yyyy').format(createdAt)}',
                     style: const TextStyle(fontWeight: FontWeight.bold),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
@@ -193,7 +200,7 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
               children: [
                 _buildComplaintsSection(data),
                 const SizedBox(height: 8),
-                _buildAffectedTeethSection(data), // ✅ teeth now visible
+                _buildAffectedTeethSection(data),
                 const SizedBox(height: 8),
                 _buildDiagnosisSection(data),
                 const SizedBox(height: 8),
@@ -203,9 +210,16 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
                 const SizedBox(height: 8),
                 _buildInvestigationsSection(data),
                 const Divider(),
+                // FIX: date split into 2 lines
                 Text(
-                  'Date: ${DateFormat('dd MMM yyyy, hh:mm a').format(createdAt)}',
-                  style: TextStyle(color: Colors.grey.shade600, fontSize: 11),
+                  DateFormat('dd MMM yyyy').format(createdAt),
+                  style: TextStyle(
+                      color: Colors.grey.shade600, fontSize: 11),
+                ),
+                Text(
+                  DateFormat('hh:mm a').format(createdAt),
+                  style: TextStyle(
+                      color: Colors.grey.shade600, fontSize: 11),
                 ),
               ],
             ),
@@ -226,22 +240,27 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text('Affected Teeth:',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+            style: TextStyle(
+                fontWeight: FontWeight.bold, fontSize: 13)),
         const SizedBox(height: 6),
         Wrap(
-          spacing: 6,
-          runSpacing: 6,
+          spacing: 5,
+          runSpacing: 5,
           children: list.map((tooth) {
             final toothNum = int.tryParse(tooth) ?? 0;
             final isUpper = toothNum >= 1 && toothNum <= 16;
             return Container(
-              width: 36,
-              height: 36,
+              width: 34,
+              height: 34,
               decoration: BoxDecoration(
-                color: isUpper ? Colors.blue.shade100 : Colors.green.shade100,
+                color: isUpper
+                    ? Colors.blue.shade100
+                    : Colors.green.shade100,
                 borderRadius: BorderRadius.circular(6),
                 border: Border.all(
-                  color: isUpper ? Colors.blue.shade400 : Colors.green.shade400,
+                  color: isUpper
+                      ? Colors.blue.shade400
+                      : Colors.green.shade400,
                 ),
               ),
               child: Center(
@@ -249,8 +268,10 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
                   tooth,
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    fontSize: 12,
-                    color: isUpper ? Colors.blue.shade700 : Colors.green.shade700,
+                    fontSize: 11,
+                    color: isUpper
+                        ? Colors.blue.shade700
+                        : Colors.green.shade700,
                   ),
                 ),
               ),
@@ -260,7 +281,8 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
         const SizedBox(height: 4),
         Text(
           '${list.length} ${list.length == 1 ? 'tooth' : 'teeth'} affected',
-          style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+          style:
+          TextStyle(fontSize: 11, color: Colors.grey.shade500),
         ),
       ],
     );
@@ -268,19 +290,23 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
 
   Widget _buildComplaintsSection(Map<String, dynamic> data) {
     final complaints = data['chiefComplaints'];
-    if (complaints == null || complaints.isEmpty) return const SizedBox.shrink();
-
-    final list = complaints is List ? complaints.cast<String>() : [];
+    if (complaints == null || complaints.isEmpty)
+      return const SizedBox.shrink();
+    final list =
+    complaints is List ? complaints.cast<String>() : <String>[];
     if (list.isEmpty) return const SizedBox.shrink();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Chief Complaints:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+        const Text('Chief Complaints:',
+            style: TextStyle(
+                fontWeight: FontWeight.bold, fontSize: 13)),
         const SizedBox(height: 4),
         ...list.map((c) => Padding(
           padding: const EdgeInsets.only(left: 8, bottom: 2),
-          child: Text('• $c', style: const TextStyle(fontSize: 12)),
+          child: Text('• $c',
+              style: const TextStyle(fontSize: 12)),
         )),
       ],
     );
@@ -288,19 +314,23 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
 
   Widget _buildDiagnosisSection(Map<String, dynamic> data) {
     final diagnosis = data['diagnosis'];
-    if (diagnosis == null || diagnosis.isEmpty) return const SizedBox.shrink();
-
-    final list = diagnosis is List ? diagnosis.cast<String>() : [];
+    if (diagnosis == null || diagnosis.isEmpty)
+      return const SizedBox.shrink();
+    final list =
+    diagnosis is List ? diagnosis.cast<String>() : <String>[];
     if (list.isEmpty) return const SizedBox.shrink();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Diagnosis:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+        const Text('Diagnosis:',
+            style: TextStyle(
+                fontWeight: FontWeight.bold, fontSize: 13)),
         const SizedBox(height: 4),
         ...list.map((d) => Padding(
           padding: const EdgeInsets.only(left: 8, bottom: 2),
-          child: Text('• $d', style: const TextStyle(fontSize: 12)),
+          child: Text('• $d',
+              style: const TextStyle(fontSize: 12)),
         )),
       ],
     );
@@ -308,15 +338,17 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
 
   Widget _buildMedicationsSection(Map<String, dynamic> data) {
     final medications = data['medications'];
-    if (medications == null || medications.isEmpty) return const SizedBox.shrink();
-
+    if (medications == null || medications.isEmpty)
+      return const SizedBox.shrink();
     final list = medications is List ? medications : [];
     if (list.isEmpty) return const SizedBox.shrink();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Medications:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+        const Text('Medications:',
+            style: TextStyle(
+                fontWeight: FontWeight.bold, fontSize: 13)),
         const SizedBox(height: 4),
         ...list.map((med) => Container(
           margin: const EdgeInsets.only(bottom: 4),
@@ -328,10 +360,17 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('💊 ${med['medicine']}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-              Text('Dosage: ${med['dosage']}', style: const TextStyle(fontSize: 11)),
-              Text('Duration: ${med['duration']}', style: const TextStyle(fontSize: 11)),
-              Text('Take: ${med['timing'] ?? 'Before Food'}', style: const TextStyle(fontSize: 11)),
+              Text('💊 ${med['medicine']}',
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12)),
+              Text('Dosage: ${med['dosage']}',
+                  style: const TextStyle(fontSize: 11)),
+              Text('Duration: ${med['duration']}',
+                  style: const TextStyle(fontSize: 11)),
+              Text(
+                  'Take: ${med['timing'] ?? 'Before Food'}',
+                  style: const TextStyle(fontSize: 11)),
             ],
           ),
         )),
@@ -346,11 +385,14 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Advice:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+        const Text('Advice:',
+            style: TextStyle(
+                fontWeight: FontWeight.bold, fontSize: 13)),
         const SizedBox(height: 4),
         Padding(
           padding: const EdgeInsets.only(left: 8),
-          child: Text(advice, style: const TextStyle(fontSize: 12)),
+          child: Text(advice,
+              style: const TextStyle(fontSize: 12)),
         ),
       ],
     );
@@ -358,19 +400,24 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
 
   Widget _buildInvestigationsSection(Map<String, dynamic> data) {
     final investigations = data['investigations'];
-    if (investigations == null || investigations.isEmpty) return const SizedBox.shrink();
-
-    final list = investigations is List ? investigations.cast<String>() : [];
+    if (investigations == null || investigations.isEmpty)
+      return const SizedBox.shrink();
+    final list = investigations is List
+        ? investigations.cast<String>()
+        : <String>[];
     if (list.isEmpty) return const SizedBox.shrink();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Investigations:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+        const Text('Investigations:',
+            style: TextStyle(
+                fontWeight: FontWeight.bold, fontSize: 13)),
         const SizedBox(height: 4),
         ...list.map((i) => Padding(
           padding: const EdgeInsets.only(left: 8, bottom: 2),
-          child: Text('• $i', style: const TextStyle(fontSize: 12)),
+          child: Text('• $i',
+              style: const TextStyle(fontSize: 12)),
         )),
       ],
     );
@@ -390,28 +437,33 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         }
-
         if (snapshot.hasError) {
           return Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.error_outline, size: 48, color: Colors.grey),
+                const Icon(Icons.error_outline,
+                    size: 48, color: Colors.grey),
                 const SizedBox(height: 16),
-                Text('Error: ${snapshot.error}'),
+                Padding(
+                  padding:
+                  const EdgeInsets.symmetric(horizontal: 24),
+                  child: Text('Error: ${snapshot.error}',
+                      textAlign: TextAlign.center),
+                ),
               ],
             ),
           );
         }
 
         final treatments = snapshot.data?.docs ?? [];
-
         if (treatments.isEmpty) {
           return const Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.medical_services, size: 48, color: Colors.grey),
+                Icon(Icons.medical_services,
+                    size: 48, color: Colors.grey),
                 SizedBox(height: 16),
                 Text('No treatments found'),
               ],
@@ -448,98 +500,136 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
           ),
         ],
       ),
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: Colors.green.shade100,
-          child: const Icon(Icons.medical_services, color: Colors.green),
-        ),
-        title: Text(
-          data['procedure'] ?? 'Treatment',
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        subtitle: Column(
+      // FIX: replaced ListTile (causes trailing overflow) with custom Row
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Date: ${data['date'] ?? ''}'),
-            const SizedBox(height: 4),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: Colors.green.shade50,
-                borderRadius: BorderRadius.circular(12),
+            CircleAvatar(
+              backgroundColor: Colors.green.shade100,
+              child: const Icon(Icons.medical_services,
+                  color: Colors.green),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    data['procedure'] ?? 'Treatment',
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 14),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 4),
+                  Text('Date: ${data['date'] ?? ''}',
+                      style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey.shade600)),
+                  const SizedBox(height: 4),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: Colors.green.shade50,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      amount,
+                      style: TextStyle(
+                        color: Colors.green.shade700,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              child: Text(
-                amount,
-                style: TextStyle(
-                  color: Colors.green.shade700,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 11,
-                ),
-              ),
+            ),
+            GestureDetector(
+              onTap: () => _showTreatmentDetails(data),
+              child: const Icon(Icons.chevron_right,
+                  color: Colors.grey),
             ),
           ],
         ),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => _showTreatmentDetails(data),
       ),
     );
   }
 
   void _showTreatmentDetails(Map<String, dynamic> treatment) {
-    final complaints = List<String>.from(treatment['chiefComplaints'] ?? []);
-    final diagnosis = List<String>.from(treatment['diagnosis'] ?? []);
-    final medications = List<dynamic>.from(treatment['medications'] ?? []);
+    final complaints =
+    List<String>.from(treatment['chiefComplaints'] ?? []);
+    final diagnosis =
+    List<String>.from(treatment['diagnosis'] ?? []);
+    final medications =
+    List<dynamic>.from(treatment['medications'] ?? []);
     final advice = treatment['advice'] ?? '';
-    final investigations = List<String>.from(treatment['investigations'] ?? []);
+    final investigations =
+    List<String>.from(treatment['investigations'] ?? []);
     final paymentMethod = treatment['paymentMethod'] ?? '';
 
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Row(
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16)),
+        title: const Row(
           children: [
-            const Icon(Icons.receipt_long, color: Colors.blue),
-            const SizedBox(width: 8),
-            const Text('Treatment Details'),
+            Icon(Icons.receipt_long, color: Colors.blue),
+            SizedBox(width: 8),
+            Text('Treatment Details',
+                style: TextStyle(fontSize: 16)),
           ],
         ),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _detailRow('Procedure', treatment['procedure'] ?? 'N/A'),
-              _detailRow('Date', treatment['date'] ?? 'N/A'),
-              if (complaints.isNotEmpty) ...[
+        // FIX: constrain dialog width for small screens
+        content: SizedBox(
+          width: double.maxFinite,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _detailRow(
+                    'Procedure', treatment['procedure'] ?? 'N/A'),
+                _detailRow('Date', treatment['date'] ?? 'N/A'),
+                if (complaints.isNotEmpty) ...[
+                  const Divider(),
+                  _detailRow('Complaints', complaints.join(', ')),
+                ],
+                if (diagnosis.isNotEmpty) ...[
+                  const Divider(),
+                  _detailRow('Diagnosis', diagnosis.join(', ')),
+                ],
+                if (medications.isNotEmpty) ...[
+                  const Divider(),
+                  const Text('Medications:',
+                      style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: Colors.grey)),
+                  const SizedBox(height: 4),
+                  ...medications.map((med) {
+                    final m = med as Map<String, dynamic>;
+                    return Text(
+                        '• ${m['medicine']} (${m['dosage']})',
+                        style: const TextStyle(fontSize: 13));
+                  }),
+                ],
+                if (advice.isNotEmpty) ...[
+                  const Divider(),
+                  _detailRow('Advice', advice),
+                ],
+                if (investigations.isNotEmpty) ...[
+                  const Divider(),
+                  _detailRow(
+                      'Investigation', investigations.join(', ')),
+                ],
                 const Divider(),
-                _detailRow('Complaints', complaints.join(', ')),
+                _detailRow('Cost', treatment['cost'] ?? '₹0'),
+                _detailRow('Payment', paymentMethod),
               ],
-              if (diagnosis.isNotEmpty) ...[
-                const Divider(),
-                _detailRow('Diagnosis', diagnosis.join(', ')),
-              ],
-              if (medications.isNotEmpty) ...[
-                const Divider(),
-                const Text('Medications:', style: TextStyle(fontWeight: FontWeight.w600, color: Colors.grey)),
-                const SizedBox(height: 4),
-                ...medications.map((med) {
-                  final m = med as Map<String, dynamic>;
-                  return Text('• ${m['medicine']} (${m['dosage']})', style: const TextStyle(fontSize: 13));
-                }),
-              ],
-              if (advice.isNotEmpty) ...[
-                const Divider(),
-                _detailRow('Advice', advice),
-              ],
-              if (investigations.isNotEmpty) ...[
-                const Divider(),
-                _detailRow('Investigation', investigations.join(', ')),
-              ],
-              const Divider(),
-              _detailRow('Cost', treatment['cost'] ?? '₹0'),
-              _detailRow('Payment', paymentMethod),
-            ],
+            ),
           ),
         ),
         actions: [
@@ -559,11 +649,17 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 90,
-            child: Text('$label:', style: const TextStyle(fontWeight: FontWeight.w600, color: Colors.grey, fontSize: 13)),
+            width: 85,
+            child: Text('$label:',
+                style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: Colors.grey,
+                    fontSize: 13)),
           ),
+          // FIX: Expanded so long values wrap instead of overflow
           Expanded(
-            child: Text(value, style: const TextStyle(fontSize: 13)),
+            child: Text(value,
+                style: const TextStyle(fontSize: 13)),
           ),
         ],
       ),

@@ -11,6 +11,8 @@ import 'payment_history_screen.dart';
 import 'notification_screen.dart';
 import 'profile_screen.dart';
 import 'treatment_stats_screen.dart';
+import 'prescription_screen.dart';
+import 'calendar_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -39,9 +41,7 @@ class _HomeScreenState extends State<HomeScreen> {
         .doc(uid)
         .get();
     if (doc.exists) {
-      setState(() {
-        _doctorName = doc.data()!['name'] ?? 'Doctor';
-      });
+      setState(() => _doctorName = doc.data()!['name'] ?? 'Doctor');
     }
     final patients = await FirebaseFirestore.instance
         .collection('patients')
@@ -62,9 +62,86 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  Future<int> _getMissedAppointmentsCount() async {
+  // ── TODAY'S STATS METHODS ──
+
+  Future<int> _getTodaysPatients() async {
     final uid = FirebaseAuth.instance.currentUser!.uid;
     final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    final patients = await FirebaseFirestore.instance
+        .collection('patients')
+        .where('doctorId', isEqualTo: uid)
+        .get();
+
+    // Manual date filtering on client side
+    int count = 0;
+    for (var doc in patients.docs) {
+      final data = doc.data() as Map<String, dynamic>;
+      if (data['createdAt'] != null) {
+        final createdAt = (data['createdAt'] as Timestamp).toDate();
+        final createdDay = DateTime(createdAt.year, createdAt.month, createdAt.day);
+        if (createdDay == today) {
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  Future<int> _getTodaysAppointments() async {
+    final uid = FirebaseAuth.instance.currentUser!.uid;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    final appointments = await FirebaseFirestore.instance
+        .collection('appointments')
+        .where('doctorId', isEqualTo: uid)
+        .where('status', isEqualTo: 'scheduled')
+        .get();
+
+    // Manual date filtering on client side
+    int count = 0;
+    for (var doc in appointments.docs) {
+      final data = doc.data() as Map<String, dynamic>;
+      final appointmentDate = (data['appointmentDate'] as Timestamp).toDate();
+      final appointmentDay = DateTime(appointmentDate.year, appointmentDate.month, appointmentDate.day);
+      if (appointmentDay == today) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  Future<int> _getTodaysPrescriptions() async {
+    final uid = FirebaseAuth.instance.currentUser!.uid;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    final prescriptions = await FirebaseFirestore.instance
+        .collection('prescriptions')
+        .where('doctorId', isEqualTo: uid)
+        .get();
+
+    // Manual date filtering on client side
+    int count = 0;
+    for (var doc in prescriptions.docs) {
+      final data = doc.data() as Map<String, dynamic>;
+      if (data['createdAt'] != null) {
+        final createdAt = (data['createdAt'] as Timestamp).toDate();
+        final createdDay = DateTime(createdAt.year, createdAt.month, createdAt.day);
+        if (createdDay == today) {
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  Future<int> _getTodaysMissedAppointments() async {
+    final uid = FirebaseAuth.instance.currentUser!.uid;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
 
     final appointments = await FirebaseFirestore.instance
         .collection('appointments')
@@ -75,8 +152,55 @@ class _HomeScreenState extends State<HomeScreen> {
     for (var doc in appointments.docs) {
       final data = doc.data() as Map<String, dynamic>;
       final status = data['status'] ?? 'scheduled';
-      final appointmentDate = (data['appointmentDate'] as Timestamp).toDate();
+      if (status == 'missed') {
+        final appointmentDate = (data['appointmentDate'] as Timestamp).toDate();
+        final appointmentDay = DateTime(appointmentDate.year, appointmentDate.month, appointmentDate.day);
+        if (appointmentDay == today) {
+          missedCount++;
+        }
+      }
+    }
+    return missedCount;
+  }
 
+  Future<double> _getTodaysPayments() async {
+    final uid = FirebaseAuth.instance.currentUser!.uid;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    final payments = await FirebaseFirestore.instance
+        .collection('payments')
+        .where('doctorId', isEqualTo: uid)
+        .get();
+
+    double total = 0;
+    for (var doc in payments.docs) {
+      final data = doc.data() as Map<String, dynamic>;
+      if (data['createdAt'] != null) {
+        final createdAt = (data['createdAt'] as Timestamp).toDate();
+        final createdDay = DateTime(createdAt.year, createdAt.month, createdAt.day);
+        if (createdDay == today) {
+          total += (data['amount'] ?? 0).toDouble();
+        }
+      }
+    }
+    return total;
+  }
+
+  // ── OLD ALL-TIME METHODS (kept for reference/future use) ──
+
+  Future<int> _getMissedAppointmentsCount() async {
+    final uid = FirebaseAuth.instance.currentUser!.uid;
+    final now = DateTime.now();
+    final appointments = await FirebaseFirestore.instance
+        .collection('appointments')
+        .where('doctorId', isEqualTo: uid)
+        .get();
+    int missedCount = 0;
+    for (var doc in appointments.docs) {
+      final data = doc.data() as Map<String, dynamic>;
+      final status = data['status'] ?? 'scheduled';
+      final appointmentDate = (data['appointmentDate'] as Timestamp).toDate();
       if (status == 'missed') {
         missedCount++;
       } else if (status == 'scheduled' && appointmentDate.isBefore(now)) {
@@ -86,12 +210,25 @@ class _HomeScreenState extends State<HomeScreen> {
     return missedCount;
   }
 
+  Future<double> _getTotalPayments() async {
+    final uid = FirebaseAuth.instance.currentUser!.uid;
+    final payments = await FirebaseFirestore.instance
+        .collection('payments')
+        .where('doctorId', isEqualTo: uid)
+        .get();
+    double total = 0;
+    for (var doc in payments.docs) {
+      final data = doc.data() as Map<String, dynamic>;
+      total += (data['amount'] ?? 0).toDouble();
+    }
+    return total;
+  }
+
   Future<void> _rescheduleAppointment(
       Map<String, dynamic> appointment, String docId) async {
     DateTime currentDateTime =
     (appointment['appointmentDate'] as Timestamp).toDate();
     String currentReason = appointment['reason'] ?? '';
-
     TextEditingController reasonController =
     TextEditingController(text: currentReason);
     DateTime selectedDate = currentDateTime;
@@ -121,9 +258,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           DateTime.now().add(const Duration(days: 365)),
                         );
                         if (picked != null) {
-                          setDialogState(() {
-                            selectedDate = picked;
-                          });
+                          setDialogState(() => selectedDate = picked);
                         }
                       },
                     ),
@@ -136,9 +271,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           initialTime: selectedTime,
                         );
                         if (picked != null) {
-                          setDialogState(() {
-                            selectedTime = picked;
-                          });
+                          setDialogState(() => selectedTime = picked);
                         }
                       },
                     ),
@@ -176,7 +309,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       'appointmentDate': Timestamp.fromDate(newDateTime),
                       'reason': reasonController.text.trim(),
                     });
-                    if (mounted) {
+                    if (context.mounted) {
                       Navigator.pop(context);
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
@@ -202,22 +335,24 @@ class _HomeScreenState extends State<HomeScreen> {
     return 'Good Evening,';
   }
 
+  String _normalizeTreatmentName(String name) {
+    return name.replaceAll(RegExp(r'\s*\(.*?\)'), '').trim();
+  }
+
   Future<Map<String, int>> _getTreatmentStats(String uid) async {
     final prescriptions = await FirebaseFirestore.instance
         .collection('prescriptions')
         .where('doctorId', isEqualTo: uid)
         .get();
-
     final Map<String, int> stats = {};
-
     for (var doc in prescriptions.docs) {
       final data = doc.data() as Map<String, dynamic>;
       final List<dynamic> treatmentList = data['treatments'] ?? [];
       for (var t in treatmentList) {
-        final name = t.toString().trim();
-        if (name.isNotEmpty && name != 'Other') {
-          stats[name] = (stats[name] ?? 0) + 1;
-        }
+        final raw = t.toString().trim();
+        if (raw.isEmpty || raw == 'Other') continue;
+        final normalized = _normalizeTreatmentName(raw);
+        stats[normalized] = (stats[normalized] ?? 0) + 1;
       }
     }
     return stats;
@@ -226,17 +361,15 @@ class _HomeScreenState extends State<HomeScreen> {
   void _goToPatients() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const PatientListScreen(),
-      ),
+      MaterialPageRoute(builder: (context) => const PatientListScreen()),
     ).then((_) => _fetchDoctorData());
   }
 
-  void _goToAppointments() {
+  void _goToAppointments({bool todayOnly = false}) {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => const AppointmentScreen(),
+        builder: (context) => AppointmentScreen(showTodayOnly: todayOnly),
       ),
     ).then((_) => _fetchDoctorData());
   }
@@ -277,23 +410,26 @@ class _HomeScreenState extends State<HomeScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                _getGreeting(),
-                                style: const TextStyle(
-                                    color: Colors.white70, fontSize: 16),
-                              ),
-                              Text(
-                                'Dr. $_doctorName',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.bold,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  _getGreeting(),
+                                  style: const TextStyle(
+                                      color: Colors.white70, fontSize: 16),
                                 ),
-                              ),
-                            ],
+                                Text(
+                                  'Dr. $_doctorName',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
                           ),
                           Row(
                             children: [
@@ -330,33 +466,66 @@ class _HomeScreenState extends State<HomeScreen> {
                         ],
                       ),
                       const SizedBox(height: 20),
+                      // ── TODAY'S STATS (Updated) ──
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.15),
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            _buildStat('Patients', _totalPatients.toString(),
-                                Colors.white),
-                            _buildDivider(),
-                            _buildStat('Appointments',
-                                _totalAppointments.toString(), Colors.white),
-                            _buildDivider(),
-                            _buildStat('Prescriptions',
-                                _totalPrescriptions.toString(), Colors.white),
-                            _buildDivider(),
-                            FutureBuilder<int>(
-                              future: _getMissedAppointmentsCount(),
-                              builder: (context, snapshot) {
-                                final missedCount = snapshot.data ?? 0;
-                                return _buildStat('Missed',
-                                    missedCount.toString(), Colors.red.shade300);
-                              },
-                            ),
-                          ],
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              FutureBuilder<int>(
+                                future: _getTodaysPatients(),
+                                builder: (context, snapshot) {
+                                  final count = snapshot.data ?? 0;
+                                  return _buildStat('Patients',
+                                      count.toString(), Colors.white);
+                                },
+                              ),
+                              _buildDivider(),
+                              FutureBuilder<int>(
+                                future: _getTodaysAppointments(),
+                                builder: (context, snapshot) {
+                                  final count = snapshot.data ?? 0;
+                                  return _buildStat('Appointments',
+                                      count.toString(), Colors.white);
+                                },
+                              ),
+                              _buildDivider(),
+                              FutureBuilder<int>(
+                                future: _getTodaysPrescriptions(),
+                                builder: (context, snapshot) {
+                                  final count = snapshot.data ?? 0;
+                                  return _buildStat('Prescriptions',
+                                      count.toString(), Colors.white);
+                                },
+                              ),
+                              _buildDivider(),
+                              FutureBuilder<int>(
+                                future: _getTodaysMissedAppointments(),
+                                builder: (context, snapshot) {
+                                  final missedCount = snapshot.data ?? 0;
+                                  return _buildStat('Missed',
+                                      missedCount.toString(),
+                                      Colors.red.shade300);
+                                },
+                              ),
+                              _buildDivider(),
+                              FutureBuilder<double>(
+                                future: _getTodaysPayments(),
+                                builder: (context, snapshot) {
+                                  final total = snapshot.data ?? 0;
+                                  return _buildStat(
+                                      'Payments',
+                                      '₹${total.toStringAsFixed(0)}',
+                                      Colors.greenAccent.shade100);
+                                },
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],
@@ -377,57 +546,70 @@ class _HomeScreenState extends State<HomeScreen> {
                             fontSize: 18, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 16),
-                      Wrap(
-                        spacing: 10,
-                        runSpacing: 10,
-                        children: [
-                          _buildQuickAction(
-                            icon: Icons.person_add,
-                            label: 'Add Patient',
-                            color: Colors.blue,
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                  const AddPatientScreen(),
-                                ),
-                              ).then((_) => _fetchDoctorData());
-                            },
-                          ),
-                          _buildQuickAction(
-                            icon: Icons.calendar_today,
-                            label: 'Appointment',
-                            color: Colors.green,
-                            onTap: _goToAppointments,
-                          ),
-                          _buildQuickAction(
-                            icon: Icons.medical_services,
-                            label: 'Prescribe',
-                            color: Colors.orange,
-                            onTap: _goToPatients,
-                          ),
-                          _buildQuickAction(
-                            icon: Icons.history,
-                            label: 'History',
-                            color: Colors.purple,
-                            onTap: _goToPatients,
-                          ),
-                          _buildQuickAction(
-                            icon: Icons.payment,
-                            label: 'Payments',
-                            color: Colors.teal,
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                  const PaymentHistoryScreen(),
-                                ),
-                              );
-                            },
-                          ),
-                        ],
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            _buildQuickAction(
+                              icon: Icons.person_add,
+                              label: 'Add Patient',
+                              color: Colors.blue,
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                    const AddPatientScreen(),
+                                  ),
+                                ).then((_) => _fetchDoctorData());
+                              },
+                            ),
+                            const SizedBox(width: 10),
+                            _buildQuickAction(
+                              icon: Icons.calendar_today,
+                              label: 'Appointment',
+                              color: Colors.green,
+                              onTap: () => _goToAppointments(todayOnly: true),
+                            ),
+                            const SizedBox(width: 10),
+                            _buildQuickAction(
+                              icon: Icons.medical_services,
+                              label: 'Prescribe',
+                              color: Colors.orange,
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                    const PrescriptionScreen(),
+                                  ),
+                                ).then((_) => _fetchDoctorData());
+                              },
+                            ),
+                            const SizedBox(width: 10),
+                            _buildQuickAction(
+                              icon: Icons.history,
+                              label: 'History',
+                              color: Colors.purple,
+                              onTap: _goToPatients,
+                            ),
+                            const SizedBox(width: 10),
+                            _buildQuickAction(
+                              icon: Icons.payment,
+                              label: 'Payments',
+                              color: Colors.teal,
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                    const PaymentHistoryScreen(),
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -479,6 +661,17 @@ class _HomeScreenState extends State<HomeScreen> {
                             (data['appointmentDate'] as Timestamp).toDate();
                             return date.isAfter(now);
                           }).toList();
+                          upcoming.sort((a, b) {
+                            final dateA =
+                            ((a.data() as Map<String, dynamic>)[
+                            'appointmentDate'] as Timestamp)
+                                .toDate();
+                            final dateB =
+                            ((b.data() as Map<String, dynamic>)[
+                            'appointmentDate'] as Timestamp)
+                                .toDate();
+                            return dateA.compareTo(dateB);
+                          });
 
                           if (upcoming.isEmpty) {
                             return Container(
@@ -498,8 +691,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: Column(
                                 children: [
                                   Icon(Icons.calendar_today,
-                                      size: 48,
-                                      color: Colors.blue.shade200),
+                                      size: 48, color: Colors.blue.shade200),
                                   const SizedBox(height: 12),
                                   Text(
                                     'No upcoming appointments',
@@ -516,10 +708,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                         borderRadius: BorderRadius.circular(8),
                                       ),
                                     ),
-                                    child: const Text(
-                                      'Add Appointment',
-                                      style: TextStyle(color: Colors.white),
-                                    ),
+                                    child: const Text('Add Appointment',
+                                        style: TextStyle(color: Colors.white)),
                                   ),
                                 ],
                               ),
@@ -540,8 +730,10 @@ class _HomeScreenState extends State<HomeScreen> {
                               final appointmentDate =
                               (data['appointmentDate'] as Timestamp)
                                   .toDate();
-                              final dateStr = DateFormat('dd MMM, hh:mm a')
-                                  .format(appointmentDate);
+                              final dateStr =
+                              DateFormat('dd MMM').format(appointmentDate);
+                              final timeStr =
+                              DateFormat('hh:mm a').format(appointmentDate);
 
                               return Card(
                                 margin: const EdgeInsets.only(bottom: 8),
@@ -558,8 +750,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                     data['patientName'] ?? '',
                                     style: const TextStyle(
                                         fontWeight: FontWeight.bold),
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                  subtitle: Text(dateStr),
+                                  subtitle: Text('$dateStr, $timeStr'),
                                   trailing: const Icon(Icons.edit,
                                       color: Colors.orange),
                                   onTap: () =>
@@ -643,7 +836,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               crossAxisCount: 2,
                               crossAxisSpacing: 12,
                               mainAxisSpacing: 12,
-                              childAspectRatio: isWeb ? 3.2 : 2.5,
+                              childAspectRatio: isWeb ? 3.2 : 2.8,
                             ),
                             itemCount: top.length,
                             itemBuilder: (context, index) {
@@ -790,14 +983,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: Colors.green,
                                       shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                        BorderRadius.circular(8),
+                                        borderRadius: BorderRadius.circular(8),
                                       ),
                                     ),
-                                    child: const Text(
-                                      'Add Patient',
-                                      style: TextStyle(color: Colors.white),
-                                    ),
+                                    child: const Text('Add Patient',
+                                        style: TextStyle(color: Colors.white)),
                                   ),
                                 ],
                               ),
@@ -812,8 +1002,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             patients.length > 3 ? 3 : patients.length,
                             itemBuilder: (context, index) {
                               final doc = patients[index];
-                              final data =
-                              doc.data() as Map<String, dynamic>;
+                              final data = doc.data() as Map<String, dynamic>;
 
                               return Card(
                                 margin: const EdgeInsets.only(bottom: 8),
@@ -837,6 +1026,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     data['name'] ?? '',
                                     style: const TextStyle(
                                         fontWeight: FontWeight.bold),
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                   subtitle: Text(
                                     '${data['age'] ?? ''} • ${data['gender'] ?? ''}',
@@ -885,7 +1075,11 @@ class _HomeScreenState extends State<HomeScreen> {
           } else if (index == 2) {
             _goToPatients();
           } else if (index == 3) {
-            _goToAppointments();
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (context) => const CalendarScreen()),
+            );
           } else if (index == 4) {
             Navigator.push(
               context,
@@ -905,26 +1099,28 @@ class _HomeScreenState extends State<HomeScreen> {
               icon: Icon(Icons.medical_services), label: 'Prescribe'),
           BottomNavigationBarItem(
               icon: Icon(Icons.calendar_today), label: 'Calendar'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.person), label: 'Profile'),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
         ],
       ),
     );
   }
 
   Widget _buildStat(String label, String value, Color color) {
-    return Column(
-      children: [
-        Text(
-          value,
-          style: TextStyle(
-              color: color, fontSize: 22, fontWeight: FontWeight.bold),
-        ),
-        Text(
-          label,
-          style: const TextStyle(color: Colors.white70, fontSize: 12),
-        ),
-      ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Column(
+        children: [
+          Text(
+            value,
+            style: TextStyle(
+                color: color, fontSize: 20, fontWeight: FontWeight.bold),
+          ),
+          Text(
+            label,
+            style: const TextStyle(color: Colors.white70, fontSize: 11),
+          ),
+        ],
+      ),
     );
   }
 
@@ -941,7 +1137,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 68,
+        width: 80,
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
         decoration: BoxDecoration(
           color: Colors.white,

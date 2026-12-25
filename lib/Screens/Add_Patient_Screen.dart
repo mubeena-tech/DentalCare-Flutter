@@ -18,7 +18,6 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
   final _allergiesController = TextEditingController();
   final _medicalHistoryController = TextEditingController();
   String _gender = 'Male';
-  String _patientType = 'New';
   bool _isLoading = false;
 
   @override
@@ -43,7 +42,6 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
     try {
       final uid = FirebaseAuth.instance.currentUser!.uid;
 
-      // Save patient first
       final docRef = await FirebaseFirestore.instance.collection('patients').add({
         'name': _nameController.text.trim(),
         'age': _ageController.text.trim(),
@@ -52,7 +50,7 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
         'allergies': _allergiesController.text.trim(),
         'medicalHistory': _medicalHistoryController.text.trim(),
         'gender': _gender,
-        'patientType': _patientType,
+        'patientType': 'New',
         'doctorId': uid,
         'createdAt': Timestamp.now(),
       });
@@ -61,7 +59,6 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
       final savedPatientName = _nameController.text.trim();
 
       if (mounted) {
-        // Show dialog asking for appointment
         final shouldAddAppointment = await showDialog<bool>(
           context: context,
           barrierDismissible: false,
@@ -96,8 +93,7 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
           ),
         );
 
-        if (shouldAddAppointment == true) {
-          // Navigate to quick appointment screen with pre-filled patient data
+        if (shouldAddAppointment == true && context.mounted) {
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(
@@ -107,8 +103,7 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
               ),
             ),
           );
-        } else {
-          // Just go back to patient list
+        } else if (context.mounted) {
           Navigator.pop(context, true);
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Patient added successfully!')),
@@ -138,186 +133,129 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
         iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Patient Type
-            _buildSectionTitle('Patient Type'),
-            Row(
-              children: [
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () => setState(() => _patientType = 'New'),
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: _patientType == 'New'
-                            ? Colors.blue.shade700
-                            : Colors.white,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Colors.blue.shade700),
-                      ),
-                      child: Text(
-                        'New Patient',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: _patientType == 'New'
-                              ? Colors.white
-                              : Colors.blue.shade700,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 500),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Basic Info
+                  _buildSectionTitle('Basic Information'),
+                  _buildTextField(
+                    controller: _nameController,
+                    label: 'Full Name *',
+                    icon: Icons.person,
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () => setState(() => _patientType = 'Regular'),
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: _patientType == 'Regular'
-                            ? Colors.blue.shade700
-                            : Colors.white,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Colors.blue.shade700),
-                      ),
-                      child: Text(
-                        'Regular Patient',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: _patientType == 'Regular'
-                              ? Colors.white
-                              : Colors.blue.shade700,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 16),
-
-            // Basic Info
-            _buildSectionTitle('Basic Information'),
-            _buildTextField(
-              controller: _nameController,
-              label: 'Full Name *',
-              icon: Icons.person,
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildTextField(
-                    controller: _ageController,
-                    label: 'Age',
-                    icon: Icons.cake,
-                    keyboardType: TextInputType.number,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  const SizedBox(height: 12),
+                  Row(
                     children: [
-                      const Text('Gender',
-                          style: TextStyle(fontWeight: FontWeight.w500)),
-                      const SizedBox(height: 6),
-                      Container(
-                        padding:
-                        const EdgeInsets.symmetric(horizontal: 12),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(10),
-                          border:
-                          Border.all(color: Colors.grey.shade300),
+                      Expanded(
+                        child: _buildTextField(
+                          controller: _ageController,
+                          label: 'Age',
+                          icon: Icons.cake,
+                          keyboardType: TextInputType.number,
                         ),
-                        child: DropdownButtonHideUnderline(
-                          child: DropdownButton<String>(
-                            value: _gender,
-                            isExpanded: true,
-                            items: ['Male', 'Female', 'Other']
-                                .map((g) => DropdownMenuItem(
-                              value: g,
-                              child: Text(g),
-                            ))
-                                .toList(),
-                            onChanged: (val) =>
-                                setState(() => _gender = val!),
-                          ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Gender',
+                                style: TextStyle(fontWeight: FontWeight.w500)),
+                            const SizedBox(height: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: Colors.grey.shade300),
+                              ),
+                              child: DropdownButtonHideUnderline(
+                                child: DropdownButton<String>(
+                                  value: _gender,
+                                  isExpanded: true,
+                                  items: ['Male', 'Female', 'Other']
+                                      .map((g) => DropdownMenuItem(
+                                    value: g,
+                                    child: Text(g),
+                                  ))
+                                      .toList(),
+                                  onChanged: (val) =>
+                                      setState(() => _gender = val!),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            _buildTextField(
-              controller: _phoneController,
-              label: 'Phone Number',
-              icon: Icons.phone,
-              keyboardType: TextInputType.phone,
-            ),
-            const SizedBox(height: 12),
-            _buildTextField(
-              controller: _addressController,
-              label: 'Address',
-              icon: Icons.location_on,
-              maxLines: 2,
-            ),
-
-            const SizedBox(height: 16),
-
-            // Medical Info
-            _buildSectionTitle('Medical Information'),
-            _buildTextField(
-              controller: _allergiesController,
-              label: 'Allergies (if any)',
-              icon: Icons.warning_amber,
-              maxLines: 2,
-            ),
-            const SizedBox(height: 12),
-            _buildTextField(
-              controller: _medicalHistoryController,
-              label: 'Medical Background',
-              icon: Icons.medical_information,
-              maxLines: 3,
-            ),
-
-            const SizedBox(height: 24),
-
-            // Save Button
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: ElevatedButton(
-                onPressed: _isLoading ? null : _savePatient,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue.shade700,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                  const SizedBox(height: 12),
+                  _buildTextField(
+                    controller: _phoneController,
+                    label: 'Phone Number',
+                    icon: Icons.phone,
+                    keyboardType: TextInputType.phone,
                   ),
-                ),
-                child: _isLoading
-                    ? const CircularProgressIndicator(color: Colors.white)
-                    : const Text(
-                  'Save Patient',
-                  style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold),
-                ),
+                  const SizedBox(height: 12),
+                  _buildTextField(
+                    controller: _addressController,
+                    label: 'Address',
+                    icon: Icons.location_on,
+                    maxLines: 2,
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Medical Info
+                  _buildSectionTitle('Medical Information'),
+                  _buildTextField(
+                    controller: _allergiesController,
+                    label: 'Allergies (if any)',
+                    icon: Icons.warning_amber,
+                    maxLines: 2,
+                  ),
+                  const SizedBox(height: 12),
+                  _buildTextField(
+                    controller: _medicalHistoryController,
+                    label: 'Medical Background',
+                    icon: Icons.medical_information,
+                    maxLines: 3,
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Save Button
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: ElevatedButton(
+                      onPressed: _isLoading ? null : _savePatient,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.blue.shade700,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: _isLoading
+                          ? const CircularProgressIndicator(color: Colors.white)
+                          : const Text(
+                        'Save Patient',
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                ],
               ),
             ),
-
-            const SizedBox(height: 24),
-          ],
+          ),
         ),
       ),
     );

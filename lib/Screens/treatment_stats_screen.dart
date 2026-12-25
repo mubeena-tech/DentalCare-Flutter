@@ -5,8 +5,12 @@ import 'package:firebase_auth/firebase_auth.dart';
 class TreatmentStatsScreen extends StatelessWidget {
   const TreatmentStatsScreen({super.key});
 
+  // FIX: Same normalization as home_screen — strips "(RCT)", "(Cleaning)" etc.
+  String _normalizeTreatmentName(String name) {
+    return name.replaceAll(RegExp(r'\s*\(.*?\)'), '').trim();
+  }
+
   Future<Map<String, int>> _getTreatmentStats(String uid) async {
-    // ✅ Read from 'prescriptions' not 'treatments'
     final prescriptions = await FirebaseFirestore.instance
         .collection('prescriptions')
         .where('doctorId', isEqualTo: uid)
@@ -18,10 +22,12 @@ class TreatmentStatsScreen extends StatelessWidget {
       final data = doc.data() as Map<String, dynamic>;
       final List<dynamic> treatmentList = data['treatments'] ?? [];
       for (var t in treatmentList) {
-        final name = t.toString().trim();
-        if (name.isNotEmpty && name != 'Other') {
-          stats[name] = (stats[name] ?? 0) + 1;
-        }
+        final raw = t.toString().trim();
+        if (raw.isEmpty || raw == 'Other') continue;
+
+        // FIX: normalize before counting so variants merge into one
+        final normalized = _normalizeTreatmentName(raw);
+        stats[normalized] = (stats[normalized] ?? 0) + 1;
       }
     }
     return stats;
@@ -35,9 +41,10 @@ class TreatmentStatsScreen extends StatelessWidget {
       backgroundColor: Colors.grey.shade100,
       appBar: AppBar(
         backgroundColor: Colors.blue.shade700,
-        title: const Text('Treatment Statistics',
-            style: TextStyle(
-                color: Colors.white, fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Treatment Statistics',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
         iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: FutureBuilder<Map<String, int>>(
@@ -77,23 +84,32 @@ class TreatmentStatsScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(16),
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                      colors: [Colors.blue.shade700, Colors.blue.shade400]),
+                  gradient: LinearGradient(colors: [
+                    Colors.blue.shade700,
+                    Colors.blue.shade400,
+                  ]),
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Total Treatments Done',
-                        style: TextStyle(color: Colors.white, fontSize: 16)),
-                    Text('$total',
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 28,
-                            fontWeight: FontWeight.bold)),
+                    const Text(
+                      'Total Treatments Done',
+                      style: TextStyle(color: Colors.white70, fontSize: 14),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '$total',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ],
                 ),
               ),
+
               // Treatment cards
               ...sorted.asMap().entries.map((entry) {
                 final index = entry.key;
@@ -104,7 +120,7 @@ class TreatmentStatsScreen extends StatelessWidget {
 
                 return Container(
                   margin: const EdgeInsets.only(bottom: 12),
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(14),
@@ -120,27 +136,32 @@ class TreatmentStatsScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Expanded(
-                            child: Text(name,
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 15)),
+                            child: Text(
+                              name,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                              ),
+                              softWrap: true,
+                            ),
                           ),
+                          const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 4),
+                                horizontal: 10, vertical: 4),
                             decoration: BoxDecoration(
                               color: color.withOpacity(0.1),
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Text(
-                              '$count patient${count != 1 ? 's' : ''}',
+                              '$count pt${count != 1 ? 's' : ''}',
                               style: TextStyle(
-                                  color: color,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 13),
+                                color: color,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
                             ),
                           ),
                         ],

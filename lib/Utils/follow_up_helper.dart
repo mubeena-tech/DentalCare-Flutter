@@ -11,7 +11,7 @@ class FollowUpHelper {
     return showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
@@ -28,16 +28,16 @@ class FollowUpHelper {
         ),
         actions: [
           TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              _showKeepOrDeleteDialog(context, patientId, patientName);
+            onPressed: () async {
+              Navigator.pop(dialogContext);
+              await _showKeepOrDeleteDialog(context, patientId, patientName);
             },
             child: const Text('No', style: TextStyle(color: Colors.red)),
           ),
           ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context);
-              _openAppointmentScheduler(context, patientId, patientName);
+            onPressed: () async {
+              Navigator.pop(dialogContext);
+              await _openAppointmentScheduler(context, patientId, patientName);
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.blue.shade700,
@@ -57,10 +57,10 @@ class FollowUpHelper {
       String patientId,
       String patientName,
       ) async {
-    showDialog(
+    return showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
@@ -96,8 +96,7 @@ class FollowUpHelper {
         actions: [
           TextButton(
             onPressed: () {
-              Navigator.pop(context);
-              // Keep record - just close
+              Navigator.pop(dialogContext);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text('Medical record of $patientName kept for study'),
@@ -109,7 +108,7 @@ class FollowUpHelper {
           ),
           ElevatedButton(
             onPressed: () async {
-              Navigator.pop(context);
+              Navigator.pop(dialogContext);
               await _deletePatientRecord(context, patientId, patientName);
             },
             style: ElevatedButton.styleFrom(
@@ -131,13 +130,11 @@ class FollowUpHelper {
       String patientName,
       ) async {
     try {
-      // Delete patient from Firestore
       await FirebaseFirestore.instance
           .collection('patients')
           .doc(patientId)
           .delete();
 
-      // Also delete related appointments
       final appointments = await FirebaseFirestore.instance
           .collection('appointments')
           .where('patientId', isEqualTo: patientId)
@@ -147,7 +144,6 @@ class FollowUpHelper {
         await doc.reference.delete();
       }
 
-      // Also delete prescriptions
       final prescriptions = await FirebaseFirestore.instance
           .collection('prescriptions')
           .where('patientId', isEqualTo: patientId)
@@ -164,7 +160,6 @@ class FollowUpHelper {
             backgroundColor: Colors.red,
           ),
         );
-        // Go back to previous screen
         Navigator.pop(context);
       }
     } catch (e) {
@@ -181,7 +176,6 @@ class FollowUpHelper {
       String patientId,
       String patientName,
       ) async {
-    // Navigate to appointment screen with pre-filled patient name
     final result = await Navigator.push(
       context,
       MaterialPageRoute(
