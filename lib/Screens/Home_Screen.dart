@@ -7,11 +7,9 @@ import 'patient_list_screen.dart';
 import 'appointment_screen.dart';
 import 'patient_detail_screen.dart';
 import 'login_screen.dart';
-import 'payment_history_screen.dart';
 import 'notification_screen.dart';
 import 'profile_screen.dart';
 import 'treatment_stats_screen.dart';
-import 'prescription_screen.dart';
 import 'calendar_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -534,89 +532,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
                 const SizedBox(height: 24),
 
-                // ── Quick Actions ────────────────────────────────────────
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Quick Actions',
-                        style: TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: 16),
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: [
-                            _buildQuickAction(
-                              icon: Icons.person_add,
-                              label: 'Add Patient',
-                              color: Colors.blue,
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                    const AddPatientScreen(),
-                                  ),
-                                ).then((_) => _fetchDoctorData());
-                              },
-                            ),
-                            const SizedBox(width: 10),
-                            _buildQuickAction(
-                              icon: Icons.calendar_today,
-                              label: 'Appointment',
-                              color: Colors.green,
-                              onTap: () => _goToAppointments(todayOnly: true),
-                            ),
-                            const SizedBox(width: 10),
-                            _buildQuickAction(
-                              icon: Icons.medical_services,
-                              label: 'Prescribe',
-                              color: Colors.orange,
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                    const PrescriptionScreen(),
-                                  ),
-                                ).then((_) => _fetchDoctorData());
-                              },
-                            ),
-                            const SizedBox(width: 10),
-                            _buildQuickAction(
-                              icon: Icons.history,
-                              label: 'History',
-                              color: Colors.purple,
-                              onTap: _goToPatients,
-                            ),
-                            const SizedBox(width: 10),
-                            _buildQuickAction(
-                              icon: Icons.payment,
-                              label: 'Payments',
-                              color: Colors.teal,
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                    const PaymentHistoryScreen(),
-                                  ),
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 24),
-
                 // ── Upcoming Appointments ────────────────────────────────
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -1126,46 +1041,5 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildDivider() {
     return Container(height: 40, width: 1, color: Colors.white30);
-  }
-
-  Widget _buildQuickAction({
-    required IconData icon,
-    required String label,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 80,
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: color.withOpacity(0.15),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: color, size: 26),
-            const SizedBox(height: 5),
-            Text(
-              label,
-              style:
-              const TextStyle(fontSize: 10, fontWeight: FontWeight.w500),
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }
