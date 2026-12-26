@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
+import '../Theme/app_theme.dart';
 import 'add_patient_screen.dart';
 import 'patient_list_screen.dart';
 import 'appointment_screen.dart';
@@ -12,6 +13,13 @@ import 'profile_screen.dart';
 import 'treatment_stats_screen.dart';
 import 'calendar_screen.dart';
 
+const TextStyle _boardHeaderStyle = TextStyle(
+  color: AppColors.boardHeader,
+  fontSize: 10,
+  fontWeight: FontWeight.w700,
+  letterSpacing: 1.2,
+);
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -21,9 +29,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   String _doctorName = 'Doctor';
-  int _totalPatients = 0;
-  int _totalAppointments = 0;
-  int _totalPrescriptions = 0;
   int _selectedIndex = 0;
 
   @override
@@ -38,72 +43,18 @@ class _HomeScreenState extends State<HomeScreen> {
         .collection('doctors')
         .doc(uid)
         .get();
-    if (doc.exists) {
+    if (doc.exists && mounted) {
       setState(() => _doctorName = doc.data()!['name'] ?? 'Doctor');
     }
-    final patients = await FirebaseFirestore.instance
-        .collection('patients')
-        .where('doctorId', isEqualTo: uid)
-        .get();
-    final appointments = await FirebaseFirestore.instance
-        .collection('appointments')
-        .where('doctorId', isEqualTo: uid)
-        .get();
-    final prescriptions = await FirebaseFirestore.instance
-        .collection('prescriptions')
-        .where('doctorId', isEqualTo: uid)
-        .get();
-    setState(() {
-      _totalPatients = patients.docs.length;
-      _totalAppointments = appointments.docs.length;
-      _totalPrescriptions = prescriptions.docs.length;
-    });
-  }
-
-  // ── OLD ALL-TIME METHODS (kept for reference/future use) ──
-
-  Future<int> _getMissedAppointmentsCount() async {
-    final uid = FirebaseAuth.instance.currentUser!.uid;
-    final now = DateTime.now();
-    final appointments = await FirebaseFirestore.instance
-        .collection('appointments')
-        .where('doctorId', isEqualTo: uid)
-        .get();
-    int missedCount = 0;
-    for (var doc in appointments.docs) {
-      final data = doc.data() as Map<String, dynamic>;
-      final status = data['status'] ?? 'scheduled';
-      final appointmentDate = (data['appointmentDate'] as Timestamp).toDate();
-      if (status == 'missed') {
-        missedCount++;
-      } else if (status == 'scheduled' && appointmentDate.isBefore(now)) {
-        missedCount++;
-      }
-    }
-    return missedCount;
-  }
-
-  Future<double> _getTotalPayments() async {
-    final uid = FirebaseAuth.instance.currentUser!.uid;
-    final payments = await FirebaseFirestore.instance
-        .collection('payments')
-        .where('doctorId', isEqualTo: uid)
-        .get();
-    double total = 0;
-    for (var doc in payments.docs) {
-      final data = doc.data() as Map<String, dynamic>;
-      total += (data['amount'] ?? 0).toDouble();
-    }
-    return total;
   }
 
   Future<void> _rescheduleAppointment(
       Map<String, dynamic> appointment, String docId) async {
     DateTime currentDateTime =
-    (appointment['appointmentDate'] as Timestamp).toDate();
+        (appointment['appointmentDate'] as Timestamp).toDate();
     String currentReason = appointment['reason'] ?? '';
     TextEditingController reasonController =
-    TextEditingController(text: currentReason);
+        TextEditingController(text: currentReason);
     DateTime selectedDate = currentDateTime;
     TimeOfDay selectedTime = TimeOfDay.fromDateTime(currentDateTime);
 
@@ -113,12 +64,15 @@ class _HomeScreenState extends State<HomeScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18)),
               title: const Text('Reschedule Appointment'),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     ListTile(
+                      contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.calendar_today),
                       title: Text(
                           'Date: ${DateFormat('dd MMM yyyy').format(selectedDate)}'),
@@ -128,7 +82,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           initialDate: selectedDate,
                           firstDate: DateTime.now(),
                           lastDate:
-                          DateTime.now().add(const Duration(days: 365)),
+                              DateTime.now().add(const Duration(days: 365)),
                         );
                         if (picked != null) {
                           setDialogState(() => selectedDate = picked);
@@ -136,6 +90,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       },
                     ),
                     ListTile(
+                      contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.access_time),
                       title: Text('Time: ${selectedTime.format(context)}'),
                       onTap: () async {
@@ -253,119 +208,110 @@ class _HomeScreenState extends State<HomeScreen> {
     final isWeb = MediaQuery.of(context).size.width > 600;
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade100,
+      backgroundColor: AppColors.background,
       body: SingleChildScrollView(
         child: Center(
           child: ConstrainedBox(
             constraints:
-            BoxConstraints(maxWidth: isWeb ? 700 : double.infinity),
+                BoxConstraints(maxWidth: isWeb ? 700 : double.infinity),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // ── Header ──────────────────────────────────────────────
                 Container(
                   padding: EdgeInsets.only(
-                    top: isWeb ? 40 : 60,
-                    left: 20,
-                    right: 20,
-                    bottom: 24,
+                    top: isWeb ? 36 : 58,
+                    left: 22,
+                    right: 16,
+                    bottom: 26,
                   ),
-                  decoration: BoxDecoration(
-                    color: Colors.blue.shade700,
-                    borderRadius: const BorderRadius.only(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [AppColors.primaryDark, AppColors.primary],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.only(
                       bottomLeft: Radius.circular(30),
                       bottomRight: Radius.circular(30),
                     ),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Row(
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  _getGreeting(),
-                                  style: const TextStyle(
-                                      color: Colors.white70, fontSize: 16),
-                                ),
-                                Text(
-                                  'Dr. $_doctorName',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _getGreeting(),
+                              style: const TextStyle(
+                                  color: Colors.white70, fontSize: 14),
                             ),
-                          ),
-                          Row(
-                            children: [
-                              IconButton(
-                                icon: const Icon(Icons.notifications,
-                                    color: Colors.white),
-                                onPressed: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                        builder: (context) =>
-                                        const NotificationScreen()),
-                                  );
-                                },
+                            const SizedBox(height: 2),
+                            Text(
+                              'Dr. $_doctorName',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 23,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.3,
                               ),
-                              IconButton(
-                                icon: const Icon(Icons.logout,
-                                    color: Colors.white),
-                                onPressed: () async {
-                                  await FirebaseAuth.instance.signOut();
-                                  if (mounted) {
-                                    Navigator.pushAndRemoveUntil(
-                                      context,
-                                      MaterialPageRoute(
-                                          builder: (context) =>
-                                          const LoginScreen()),
-                                          (route) => false,
-                                    );
-                                  }
-                                },
-                              ),
-                            ],
-                          ),
-                        ],
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Notifications',
+                        icon: const Icon(Icons.notifications_none_rounded,
+                            color: Colors.white, size: 21),
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.white.withOpacity(0.14),
+                          minimumSize: const Size(42, 42),
+                        ),
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) =>
+                                    const NotificationScreen()),
+                          );
+                        },
+                      ),
+                      const SizedBox(width: 8),
+                      IconButton(
+                        tooltip: 'Log out',
+                        icon: const Icon(Icons.logout_rounded,
+                            color: Colors.white, size: 19),
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.white.withOpacity(0.14),
+                          minimumSize: const Size(42, 42),
+                        ),
+                        onPressed: () async {
+                          await FirebaseAuth.instance.signOut();
+                          if (mounted) {
+                            Navigator.pushAndRemoveUntil(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) => const LoginScreen()),
+                              (route) => false,
+                            );
+                          }
+                        },
                       ),
                     ],
                   ),
                 ),
 
-                const SizedBox(height: 24),
-
                 // ── Today's Appointments (board) ─────────────────────────
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            "Today's Appointments",
-                            style: TextStyle(
-                                fontSize: 18, fontWeight: FontWeight.bold),
-                          ),
-                          TextButton(
-                            onPressed: () => _goToAppointments(todayOnly: true),
-                            child: Text('See All',
-                                style: TextStyle(color: Colors.blue.shade700)),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
+                      _sectionHeader("Today's Appointments", 'See All',
+                          () => _goToAppointments(todayOnly: true)),
+                      const SizedBox(height: 10),
                       StreamBuilder<QuerySnapshot>(
                         stream: FirebaseFirestore.instance
                             .collection('appointments')
@@ -381,9 +327,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           final now = DateTime.now();
                           final todayStart =
                               DateTime(now.year, now.month, now.day);
-                          final todayEnd = DateTime(
-                              now.year, now.month, now.day, 23, 59, 59);
-                          final todays = (snapshot.data?.docs ?? []).where((doc) {
+                          final todayEnd =
+                              DateTime(now.year, now.month, now.day, 23, 59, 59);
+                          final todays =
+                              (snapshot.data?.docs ?? []).where((doc) {
                             final data = doc.data() as Map<String, dynamic>;
                             final date =
                                 (data['appointmentDate'] as Timestamp).toDate();
@@ -401,66 +348,31 @@ class _HomeScreenState extends State<HomeScreen> {
                           });
 
                           if (todays.isEmpty) {
-                            return Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(20),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(16),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.grey.withOpacity(0.1),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
-                              ),
-                              child: Column(
-                                children: [
-                                  Icon(Icons.calendar_today,
-                                      size: 48, color: Colors.blue.shade200),
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    'No appointments today',
-                                    style: TextStyle(
-                                        color: Colors.grey.shade500,
-                                        fontSize: 16),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  ElevatedButton(
-                                    onPressed: _goToAppointments,
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.blue.shade700,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                    ),
-                                    child: const Text('Add Appointment',
-                                        style: TextStyle(color: Colors.white)),
-                                  ),
-                                ],
+                            return _emptyCard(
+                              icon: Icons.event_available_rounded,
+                              message: 'No appointments today',
+                              action: ElevatedButton(
+                                onPressed: () => _goToAppointments(),
+                                style: _primaryButtonStyle(),
+                                child: const Text('Add Appointment',
+                                    style:
+                                        TextStyle(fontWeight: FontWeight.w600)),
                               ),
                             );
                           }
 
-                          const boardHeaderStyle = TextStyle(
-                            color: Color(0xFF8FB3C7),
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.1,
-                          );
-
                           return Container(
                             width: double.infinity,
-                            padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+                            padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF102A3C),
-                              borderRadius: BorderRadius.circular(16),
+                              color: AppColors.board,
+                              borderRadius: BorderRadius.circular(18),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withOpacity(0.18),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 5),
+                                  color:
+                                      AppColors.primaryDark.withOpacity(0.25),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 8),
                                 ),
                               ],
                             ),
@@ -469,20 +381,20 @@ class _HomeScreenState extends State<HomeScreen> {
                                 Row(
                                   children: [
                                     SizedBox(
-                                      width: 74,
+                                      width: 72,
                                       child: Text('TIME',
-                                          style: boardHeaderStyle),
+                                          style: _boardHeaderStyle),
                                     ),
                                     Expanded(
                                       child: Text('PATIENT',
-                                          style: boardHeaderStyle),
+                                          style: _boardHeaderStyle),
                                     ),
                                     Text('BOOKED BY',
-                                        style: boardHeaderStyle),
+                                        style: _boardHeaderStyle),
                                   ],
                                 ),
-                                const SizedBox(height: 6),
-                                Container(height: 1, color: Colors.white24),
+                                const SizedBox(height: 8),
+                                Container(height: 1, color: Colors.white12),
                                 ...todays.asMap().entries.map((entry) {
                                   final index = entry.key;
                                   final doc = entry.value;
@@ -507,10 +419,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                           ? 'Missed'
                                           : 'Scheduled';
                                   final statusColor = isCompleted
-                                      ? Colors.greenAccent.shade400
+                                      ? AppColors.boardDone
                                       : isMissed
-                                          ? Colors.redAccent.shade100
-                                          : Colors.white54;
+                                          ? AppColors.boardMissed
+                                          : Colors.white38;
 
                                   return Column(
                                     children: [
@@ -525,13 +437,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                           child: Row(
                                             children: [
                                               SizedBox(
-                                                width: 74,
+                                                width: 72,
                                                 child: Text(
                                                   timeStr,
                                                   style: const TextStyle(
-                                                    color: Color(0xFFFFC857),
+                                                    color: AppColors.boardTime,
                                                     fontSize: 13,
-                                                    fontWeight: FontWeight.bold,
+                                                    fontWeight: FontWeight.w700,
                                                   ),
                                                 ),
                                               ),
@@ -570,19 +482,18 @@ class _HomeScreenState extends State<HomeScreen> {
                                                         vertical: 4),
                                                 decoration: BoxDecoration(
                                                   color: isReceptionist
-                                                      ? Colors.orange
-                                                          .withOpacity(0.18)
-                                                      : Colors.lightBlue
+                                                      ? AppColors.accent
+                                                          .withOpacity(0.20)
+                                                      : const Color(0xFF5FC7BC)
                                                           .withOpacity(0.18),
                                                   borderRadius:
                                                       BorderRadius.circular(8),
                                                   border: Border.all(
                                                     color: isReceptionist
-                                                        ? Colors.orange.shade300
-                                                            .withOpacity(0.7)
-                                                        : Colors.lightBlue
-                                                            .shade200
-                                                            .withOpacity(0.7),
+                                                        ? AppColors.accent
+                                                            .withOpacity(0.65)
+                                                        : const Color(0xFF5FC7BC)
+                                                            .withOpacity(0.6),
                                                   ),
                                                 ),
                                                 child: Text(
@@ -591,9 +502,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                                       : 'Doctor',
                                                   style: TextStyle(
                                                     color: isReceptionist
-                                                        ? Colors.orange.shade200
-                                                        : Colors
-                                                            .lightBlue.shade100,
+                                                        ? const Color(
+                                                            0xFFFFD9A0)
+                                                        : const Color(
+                                                            0xFFBFEDE6),
                                                     fontSize: 10,
                                                     fontWeight: FontWeight.w600,
                                                   ),
@@ -605,7 +517,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       ),
                                       if (index < todays.length - 1)
                                         Container(
-                                            height: 1, color: Colors.white12),
+                                            height: 1, color: Colors.white10),
                                     ],
                                   );
                                 }).toList(),
@@ -618,39 +530,22 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 24),
-
                 // ── Treatment Stats ──────────────────────────────────────
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: const EdgeInsets.fromLTRB(20, 26, 20, 0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            'Overall Treatments',
-                            style: TextStyle(
-                                fontSize: 18, fontWeight: FontWeight.bold),
+                      _sectionHeader('Overall Treatments', 'See All', () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                const TreatmentStatsScreen(),
                           ),
-                          TextButton(
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                  const TreatmentStatsScreen(),
-                                ),
-                              );
-                            },
-                            child: Text('See All',
-                                style:
-                                TextStyle(color: Colors.blue.shade700)),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
+                        );
+                      }),
+                      const SizedBox(height: 10),
                       FutureBuilder<Map<String, int>>(
                         future: _getTreatmentStats(uid),
                         builder: (context, snapshot) {
@@ -660,19 +555,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           }
                           final stats = snapshot.data!;
                           if (stats.isEmpty) {
-                            return Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(20),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              child: Text(
-                                'No treatments yet',
-                                textAlign: TextAlign.center,
-                                style:
-                                TextStyle(color: Colors.grey.shade500),
-                              ),
+                            return _emptyCard(
+                              icon: Icons.medical_services_outlined,
+                              message: 'No treatments yet',
                             );
                           }
                           final sorted = stats.entries.toList()
@@ -681,9 +566,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
                           return GridView.builder(
                             shrinkWrap: true,
+                            padding: EdgeInsets.zero,
                             physics: const NeverScrollableScrollPhysics(),
                             gridDelegate:
-                            SliverGridDelegateWithFixedCrossAxisCount(
+                                SliverGridDelegateWithFixedCrossAxisCount(
                               crossAxisCount: 2,
                               crossAxisSpacing: 12,
                               mainAxisSpacing: 12,
@@ -692,56 +578,70 @@ class _HomeScreenState extends State<HomeScreen> {
                             itemCount: top.length,
                             itemBuilder: (context, index) {
                               final entry = top[index];
-                              final colors = [
-                                Colors.blue,
-                                Colors.purple,
-                                Colors.orange,
-                                Colors.teal,
-                                Colors.green,
-                                Colors.red,
-                              ];
-                              final color = colors[index % colors.length];
+                              final dotColor = index.isEven
+                                  ? AppColors.primary
+                                  : AppColors.accent;
                               return Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 14, vertical: 10),
+                                padding: const EdgeInsets.fromLTRB(
+                                    14, 12, 14, 12),
                                 decoration: BoxDecoration(
-                                  color: color.withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(
-                                      color: color.withOpacity(0.3)),
+                                  color: AppColors.surface,
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(color: AppColors.line),
                                 ),
                                 child: Column(
-                                  crossAxisAlignment:
-                                  CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisAlignment:
-                                  MainAxisAlignment.spaceBetween,
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text(
-                                      entry.key,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                        color: color.shade700,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
+                                    Row(
+                                      children: [
+                                        Container(
+                                          width: 8,
+                                          height: 8,
+                                          decoration: BoxDecoration(
+                                            color: dotColor,
+                                            shape: BoxShape.circle,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Expanded(
+                                          child: Text(
+                                            entry.key,
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w600,
+                                              color: AppColors.muted,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                     Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
                                       children: [
                                         Text(
                                           '${entry.value}',
-                                          style: TextStyle(
-                                            fontSize: 22,
-                                            fontWeight: FontWeight.bold,
-                                            color: color.shade700,
+                                          style: const TextStyle(
+                                            fontSize: 24,
+                                            height: 1.0,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.ink,
                                           ),
                                         ),
                                         const SizedBox(width: 4),
-                                        Text(
-                                          'patient${entry.value != 1 ? 's' : ''}',
-                                          style: TextStyle(
-                                              fontSize: 11,
-                                              color: color.shade400),
+                                        Padding(
+                                          padding:
+                                              const EdgeInsets.only(bottom: 2),
+                                          child: Text(
+                                            'patient${entry.value != 1 ? 's' : ''}',
+                                            style: const TextStyle(
+                                                fontSize: 11,
+                                                color: AppColors.muted),
+                                          ),
                                         ),
                                       ],
                                     ),
@@ -756,31 +656,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 24),
-
                 // ── Recent Patients ──────────────────────────────────────
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: const EdgeInsets.fromLTRB(20, 26, 20, 0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            'Recent Patients',
-                            style: TextStyle(
-                                fontSize: 18, fontWeight: FontWeight.bold),
-                          ),
-                          TextButton(
-                            onPressed: _goToPatients,
-                            child: Text('See All',
-                                style:
-                                TextStyle(color: Colors.blue.shade700)),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
+                      _sectionHeader(
+                          'Recent Patients', 'See All', _goToPatients),
+                      const SizedBox(height: 10),
                       StreamBuilder<QuerySnapshot>(
                         stream: FirebaseFirestore.instance
                             .collection('patients')
@@ -794,114 +678,50 @@ class _HomeScreenState extends State<HomeScreen> {
                           }
                           if (!snapshot.hasData ||
                               snapshot.data!.docs.isEmpty) {
-                            return Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(20),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(16),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.grey.withOpacity(0.1),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
-                              ),
-                              child: Column(
-                                children: [
-                                  Icon(Icons.people,
-                                      size: 48,
-                                      color: Colors.green.shade200),
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    'No patients yet',
-                                    style: TextStyle(
-                                        color: Colors.grey.shade500,
-                                        fontSize: 16),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  ElevatedButton(
-                                    onPressed: () {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) =>
+                            return _emptyCard(
+                              icon: Icons.people_outline_rounded,
+                              message: 'No patients yet',
+                              action: ElevatedButton(
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>
                                           const AddPatientScreen(),
-                                        ),
-                                      ).then((_) => _fetchDoctorData());
-                                    },
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.green,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
                                     ),
-                                    child: const Text('Add Patient',
-                                        style: TextStyle(color: Colors.white)),
-                                  ),
-                                ],
+                                  ).then((_) => _fetchDoctorData());
+                                },
+                                style: _primaryButtonStyle(),
+                                child: const Text('Add Patient',
+                                    style:
+                                        TextStyle(fontWeight: FontWeight.w600)),
                               ),
                             );
                           }
 
-                          final patients = snapshot.data!.docs;
-                          return ListView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount:
-                            patients.length > 3 ? 3 : patients.length,
-                            itemBuilder: (context, index) {
-                              final doc = patients[index];
-                              final data = doc.data() as Map<String, dynamic>;
-
-                              return Card(
-                                margin: const EdgeInsets.only(bottom: 8),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: ListTile(
-                                  leading: CircleAvatar(
-                                    backgroundColor: Colors.green.shade100,
-                                    child: Text(
-                                      (data['name'] as String)
-                                          .substring(0, 1)
-                                          .toUpperCase(),
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.green.shade700,
-                                      ),
+                          final patients = snapshot.data!.docs
+                              .take(3)
+                              .toList();
+                          return Container(
+                            decoration: BoxDecoration(
+                              color: AppColors.surface,
+                              borderRadius: BorderRadius.circular(18),
+                              border: Border.all(color: AppColors.line),
+                            ),
+                            child: Column(
+                              children: [
+                                for (var i = 0; i < patients.length; i++) ...[
+                                  _patientTile(patients[i]),
+                                  if (i < patients.length - 1)
+                                    const Divider(
+                                      height: 1,
+                                      color: AppColors.line,
+                                      indent: 68,
+                                      endIndent: 16,
                                     ),
-                                  ),
-                                  title: Text(
-                                    data['name'] ?? '',
-                                    style: const TextStyle(
-                                        fontWeight: FontWeight.bold),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  subtitle: Text(
-                                    '${data['age'] ?? ''} • ${data['gender'] ?? ''}',
-                                  ),
-                                  trailing: Icon(
-                                    Icons.arrow_forward_ios,
-                                    size: 16,
-                                    color: Colors.grey.shade400,
-                                  ),
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) =>
-                                            PatientDetailScreen(
-                                              patientId: doc.id,
-                                              patientData: data,
-                                            ),
-                                      ),
-                                    ).then((_) => _fetchDoctorData());
-                                  },
-                                ),
-                              );
-                            },
+                                ],
+                              ],
+                            ),
                           );
                         },
                       ),
@@ -909,7 +729,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 100),
+                const SizedBox(height: 40),
               ],
             ),
           ),
@@ -917,43 +737,199 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
 
       // ── Bottom Navigation ────────────────────────────────────────────
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _selectedIndex,
-        onTap: (index) {
-          setState(() => _selectedIndex = index);
-          if (index == 1) {
-            _goToPatients();
-          } else if (index == 2) {
-            _goToPatients();
-          } else if (index == 3) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (context) => const CalendarScreen()),
-            );
-          } else if (index == 4) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (context) => const ProfileScreen()),
-            );
-          }
-        },
-        type: BottomNavigationBarType.fixed,
-        selectedItemColor: Colors.blue.shade700,
-        unselectedItemColor: Colors.grey,
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.people), label: 'Patients'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.medical_services), label: 'Prescribe'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.calendar_today), label: 'Calendar'),
-          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          color: AppColors.surface,
+          border: Border(top: BorderSide(color: AppColors.line)),
+        ),
+        child: BottomNavigationBar(
+          currentIndex: _selectedIndex,
+          onTap: (index) {
+            setState(() => _selectedIndex = index);
+            if (index == 1 || index == 2) {
+              _goToPatients();
+            } else if (index == 3) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const CalendarScreen()),
+              );
+            } else if (index == 4) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const ProfileScreen()),
+              );
+            }
+          },
+          type: BottomNavigationBarType.fixed,
+          backgroundColor: AppColors.surface,
+          elevation: 0,
+          selectedItemColor: AppColors.primary,
+          unselectedItemColor: AppColors.muted,
+          selectedFontSize: 12,
+          unselectedFontSize: 11,
+          items: const [
+            BottomNavigationBarItem(
+                icon: Icon(Icons.home_rounded), label: 'Home'),
+            BottomNavigationBarItem(
+                icon: Icon(Icons.people_rounded), label: 'Patients'),
+            BottomNavigationBarItem(
+                icon: Icon(Icons.medical_services_rounded), label: 'Prescribe'),
+            BottomNavigationBarItem(
+                icon: Icon(Icons.calendar_month_rounded), label: 'Calendar'),
+            BottomNavigationBarItem(
+                icon: Icon(Icons.person_rounded), label: 'Profile'),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _sectionHeader(String title, String actionLabel, VoidCallback onTap) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+            color: AppColors.ink,
+            letterSpacing: -0.2,
+          ),
+        ),
+        TextButton(
+          onPressed: onTap,
+          style: TextButton.styleFrom(
+            foregroundColor: AppColors.primary,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            minimumSize: const Size(0, 32),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          child: Text(
+            actionLabel,
+            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+          ),
+        ),
+      ],
+    );
+  }
+
+  ButtonStyle _primaryButtonStyle() {
+    return ElevatedButton.styleFrom(
+      backgroundColor: AppColors.primary,
+      foregroundColor: Colors.white,
+      elevation: 0,
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    );
+  }
+
+  Widget _emptyCard({
+    required IconData icon,
+    required String message,
+    Widget? action,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 26, horizontal: 20),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: const BoxDecoration(
+              color: AppColors.softPrimary,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: AppColors.primary, size: 25),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            message,
+            style: const TextStyle(color: AppColors.muted, fontSize: 15),
+          ),
+          if (action != null) ...[
+            const SizedBox(height: 12),
+            action,
+          ],
         ],
       ),
     );
   }
 
+  Widget _patientTile(QueryDocumentSnapshot doc) {
+    final data = doc.data() as Map<String, dynamic>;
+    final name = (data['name'] ?? '').toString().trim();
+    final initial = name.isNotEmpty ? name[0].toUpperCase() : '?';
+    final meta = [
+      if ((data['age'] ?? '').toString().isNotEmpty) '${data['age']}',
+      if ((data['gender'] ?? '').toString().isNotEmpty) '${data['gender']}',
+    ].join(' • ');
+
+    return InkWell(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => PatientDetailScreen(
+              patientId: doc.id,
+              patientData: data,
+            ),
+          ),
+        ).then((_) => _fetchDoctorData());
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 20,
+              backgroundColor: AppColors.softPrimary,
+              child: Text(
+                initial,
+                style: const TextStyle(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                      color: AppColors.ink,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (meta.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        meta,
+                        style: const TextStyle(
+                            fontSize: 12, color: AppColors.muted),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded,
+                color: AppColors.muted, size: 22),
+          ],
+        ),
+      ),
+    );
+  }
 }
