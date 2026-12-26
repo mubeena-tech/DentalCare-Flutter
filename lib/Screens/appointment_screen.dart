@@ -939,7 +939,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                               : _statusFilter != 'All'
                               ? 'No ${_statusFilter.toLowerCase()} appointments'
                               : 'No ${_tabs[_selectedTab].toLowerCase()} appointments',
-                          style: TextStyle(color: AppColors.background0),
+                          style: TextStyle(color: AppColors.muted),
                         ),
                       ],
                     ),
@@ -985,7 +985,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                                       if ((data['reason'] ?? '').toString().isNotEmpty)
                                         Padding(
                                           padding: const EdgeInsets.only(top: 4),
-                                          child: Text('Reason: ${data['reason']}', style: TextStyle(color: AppColors.background0, fontSize: 12)),
+                                          child: Text('Reason: ${data['reason']}', style: TextStyle(color: AppColors.muted, fontSize: 12)),
                                         ),
                                     ],
                                   ),
@@ -1086,7 +1086,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                                     if ((data['reason'] ?? '').toString().isNotEmpty)
                                       Padding(
                                         padding: const EdgeInsets.only(top: 4),
-                                        child: Text('Reason: ${data['reason']}', style: TextStyle(color: AppColors.background0, fontSize: 12)),
+                                        child: Text('Reason: ${data['reason']}', style: TextStyle(color: AppColors.muted, fontSize: 12)),
                                       ),
                                   ],
                                 ),

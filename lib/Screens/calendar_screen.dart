@@ -500,7 +500,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   Text(
                     appointment['reason'],
                     style: TextStyle(
-                      color: AppColors.background0,
+                      color: AppColors.muted,
                       fontSize: 12,
                     ),
                     maxLines: 1,

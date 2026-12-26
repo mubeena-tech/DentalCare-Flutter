@@ -181,7 +181,7 @@ class TreatmentStatsScreen extends StatelessWidget {
                       Text(
                         '${(percent * 100).toStringAsFixed(1)}% of all treatments',
                         style: TextStyle(
-                            fontSize: 11, color: AppColors.background0),
+                            fontSize: 11, color: AppColors.muted),
                       ),
                     ],
                   ),

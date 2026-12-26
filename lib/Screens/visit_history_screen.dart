@@ -283,7 +283,7 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
         Text(
           '${list.length} ${list.length == 1 ? 'tooth' : 'teeth'} affected',
           style:
-          TextStyle(fontSize: 11, color: AppColors.background0),
+          TextStyle(fontSize: 11, color: AppColors.muted),
         ),
       ],
     );

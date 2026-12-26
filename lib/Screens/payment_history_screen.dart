@@ -376,7 +376,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                       Text(
                         'No payments for $_timeFilter',
                         style:
-                        TextStyle(color: AppColors.background0),
+                        TextStyle(color: AppColors.muted),
                       ),
                     ],
                   ),
@@ -465,7 +465,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                                       details,
                                       style: TextStyle(
                                           fontSize: 11,
-                                          color: AppColors.background0),
+                                          color: AppColors.muted),
                                     ),
                                 ],
                               ),
@@ -702,7 +702,7 @@ class PatientPaymentDetailsScreen extends StatelessWidget {
                                       details,
                                       style: TextStyle(
                                           fontSize: 11,
-                                          color: AppColors.background0),
+                                          color: AppColors.muted),
                                     ),
                                 ],
                               ),

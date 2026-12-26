@@ -157,7 +157,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
               Text(
                 'No notifications',
                 style: TextStyle(
-                    color: AppColors.background0, fontSize: 16),
+                    color: AppColors.muted, fontSize: 16),
               ),
               const SizedBox(height: 8),
               Padding(

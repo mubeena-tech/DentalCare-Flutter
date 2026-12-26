@@ -727,7 +727,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: AppColors.background0, size: 18),
+          Icon(icon, color: AppColors.muted, size: 18),
           const SizedBox(width: 10),
           // FIX: fixed width label replaced with Flexible to avoid overflow
           SizedBox(
