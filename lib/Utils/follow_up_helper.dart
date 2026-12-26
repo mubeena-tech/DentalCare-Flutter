@@ -259,6 +259,7 @@ class _AppointmentSchedulerScreenState extends State<AppointmentSchedulerScreen>
         'appointmentDate': Timestamp.fromDate(appointmentDateTime),
         'reason': _reasonController.text.trim(),
         'status': 'scheduled',
+        'bookedBy': 'doctor',
         'createdAt': Timestamp.now(),
       });
 

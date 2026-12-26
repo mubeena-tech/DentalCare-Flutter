@@ -344,7 +344,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                 const SizedBox(height: 24),
 
-                // ── Upcoming Appointments ────────────────────────────────
+                // ── Today's Appointments (board) ─────────────────────────
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Column(
@@ -354,15 +354,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           const Text(
-                            'Upcoming Appointments',
+                            "Today's Appointments",
                             style: TextStyle(
                                 fontSize: 18, fontWeight: FontWeight.bold),
                           ),
                           TextButton(
-                            onPressed: _goToAppointments,
+                            onPressed: () => _goToAppointments(todayOnly: true),
                             child: Text('See All',
-                                style:
-                                TextStyle(color: Colors.blue.shade700)),
+                                style: TextStyle(color: Colors.blue.shade700)),
                           ),
                         ],
                       ),
@@ -371,7 +370,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         stream: FirebaseFirestore.instance
                             .collection('appointments')
                             .where('doctorId', isEqualTo: uid)
-                            .where('status', isEqualTo: 'scheduled')
                             .snapshots(),
                         builder: (context, snapshot) {
                           if (snapshot.connectionState ==
@@ -381,26 +379,28 @@ class _HomeScreenState extends State<HomeScreen> {
                           }
 
                           final now = DateTime.now();
-                          final upcoming =
-                          (snapshot.data?.docs ?? []).where((doc) {
+                          final todayStart =
+                              DateTime(now.year, now.month, now.day);
+                          final todayEnd = DateTime(
+                              now.year, now.month, now.day, 23, 59, 59);
+                          final todays = (snapshot.data?.docs ?? []).where((doc) {
                             final data = doc.data() as Map<String, dynamic>;
                             final date =
-                            (data['appointmentDate'] as Timestamp).toDate();
-                            return date.isAfter(now);
+                                (data['appointmentDate'] as Timestamp).toDate();
+                            return !date.isBefore(todayStart) &&
+                                date.isBefore(todayEnd);
                           }).toList();
-                          upcoming.sort((a, b) {
-                            final dateA =
-                            ((a.data() as Map<String, dynamic>)[
-                            'appointmentDate'] as Timestamp)
-                                .toDate();
-                            final dateB =
-                            ((b.data() as Map<String, dynamic>)[
-                            'appointmentDate'] as Timestamp)
-                                .toDate();
+                          todays.sort((a, b) {
+                            final dateA = ((a.data()
+                                    as Map<String, dynamic>)['appointmentDate']
+                                as Timestamp).toDate();
+                            final dateB = ((b.data()
+                                    as Map<String, dynamic>)['appointmentDate']
+                                as Timestamp).toDate();
                             return dateA.compareTo(dateB);
                           });
 
-                          if (upcoming.isEmpty) {
+                          if (todays.isEmpty) {
                             return Container(
                               width: double.infinity,
                               padding: const EdgeInsets.all(20),
@@ -421,7 +421,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       size: 48, color: Colors.blue.shade200),
                                   const SizedBox(height: 12),
                                   Text(
-                                    'No upcoming appointments',
+                                    'No appointments today',
                                     style: TextStyle(
                                         color: Colors.grey.shade500,
                                         fontSize: 16),
@@ -443,50 +443,174 @@ class _HomeScreenState extends State<HomeScreen> {
                             );
                           }
 
-                          final display = upcoming.length > 3
-                              ? upcoming.sublist(0, 3)
-                              : upcoming;
+                          const boardHeaderStyle = TextStyle(
+                            color: Color(0xFF8FB3C7),
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.1,
+                          );
 
-                          return ListView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: display.length,
-                            itemBuilder: (context, index) {
-                              final doc = display[index];
-                              final data = doc.data() as Map<String, dynamic>;
-                              final appointmentDate =
-                              (data['appointmentDate'] as Timestamp)
-                                  .toDate();
-                              final dateStr =
-                              DateFormat('dd MMM').format(appointmentDate);
-                              final timeStr =
-                              DateFormat('hh:mm a').format(appointmentDate);
+                          return Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF102A3C),
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.18),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 5),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              children: [
+                                Row(
+                                  children: [
+                                    SizedBox(
+                                      width: 74,
+                                      child: Text('TIME',
+                                          style: boardHeaderStyle),
+                                    ),
+                                    Expanded(
+                                      child: Text('PATIENT',
+                                          style: boardHeaderStyle),
+                                    ),
+                                    Text('BOOKED BY',
+                                        style: boardHeaderStyle),
+                                  ],
+                                ),
+                                const SizedBox(height: 6),
+                                Container(height: 1, color: Colors.white24),
+                                ...todays.asMap().entries.map((entry) {
+                                  final index = entry.key;
+                                  final doc = entry.value;
+                                  final data =
+                                      doc.data() as Map<String, dynamic>;
+                                  final appointmentDate =
+                                      (data['appointmentDate'] as Timestamp)
+                                          .toDate();
+                                  final timeStr = DateFormat('hh:mm a')
+                                      .format(appointmentDate);
+                                  final status =
+                                      (data['status'] ?? 'scheduled').toString();
+                                  final isCompleted = status == 'completed';
+                                  final isMissed = status == 'missed';
+                                  final bookedBy =
+                                      (data['bookedBy'] ?? 'doctor').toString();
+                                  final isReceptionist =
+                                      bookedBy == 'receptionist';
+                                  final statusLabel = isCompleted
+                                      ? 'Completed'
+                                      : isMissed
+                                          ? 'Missed'
+                                          : 'Scheduled';
+                                  final statusColor = isCompleted
+                                      ? Colors.greenAccent.shade400
+                                      : isMissed
+                                          ? Colors.redAccent.shade100
+                                          : Colors.white54;
 
-                              return Card(
-                                margin: const EdgeInsets.only(bottom: 8),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: ListTile(
-                                  leading: CircleAvatar(
-                                    backgroundColor: Colors.blue.shade100,
-                                    child: Icon(Icons.person,
-                                        color: Colors.blue.shade700),
-                                  ),
-                                  title: Text(
-                                    data['patientName'] ?? '',
-                                    style: const TextStyle(
-                                        fontWeight: FontWeight.bold),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  subtitle: Text('$dateStr, $timeStr'),
-                                  trailing: const Icon(Icons.edit,
-                                      color: Colors.orange),
-                                  onTap: () =>
-                                      _rescheduleAppointment(data, doc.id),
-                                ),
-                              );
-                            },
+                                  return Column(
+                                    children: [
+                                      InkWell(
+                                        onTap: isCompleted || isMissed
+                                            ? null
+                                            : () => _rescheduleAppointment(
+                                                data, doc.id),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 9),
+                                          child: Row(
+                                            children: [
+                                              SizedBox(
+                                                width: 74,
+                                                child: Text(
+                                                  timeStr,
+                                                  style: const TextStyle(
+                                                    color: Color(0xFFFFC857),
+                                                    fontSize: 13,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                              ),
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      data['patientName'] ?? '',
+                                                      style: const TextStyle(
+                                                        color: Colors.white,
+                                                        fontSize: 14,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                      ),
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                    ),
+                                                    const SizedBox(height: 2),
+                                                    Text(
+                                                      statusLabel,
+                                                      style: TextStyle(
+                                                        color: statusColor,
+                                                        fontSize: 10,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              const SizedBox(width: 6),
+                                              Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 8,
+                                                        vertical: 4),
+                                                decoration: BoxDecoration(
+                                                  color: isReceptionist
+                                                      ? Colors.orange
+                                                          .withOpacity(0.18)
+                                                      : Colors.lightBlue
+                                                          .withOpacity(0.18),
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                  border: Border.all(
+                                                    color: isReceptionist
+                                                        ? Colors.orange.shade300
+                                                            .withOpacity(0.7)
+                                                        : Colors.lightBlue
+                                                            .shade200
+                                                            .withOpacity(0.7),
+                                                  ),
+                                                ),
+                                                child: Text(
+                                                  isReceptionist
+                                                      ? 'Receptionist'
+                                                      : 'Doctor',
+                                                  style: TextStyle(
+                                                    color: isReceptionist
+                                                        ? Colors.orange.shade200
+                                                        : Colors
+                                                            .lightBlue.shade100,
+                                                    fontSize: 10,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      if (index < todays.length - 1)
+                                        Container(
+                                            height: 1, color: Colors.white12),
+                                    ],
+                                  );
+                                }).toList(),
+                              ],
+                            ),
                           );
                         },
                       ),

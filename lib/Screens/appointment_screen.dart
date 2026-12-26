@@ -8,13 +8,23 @@ import 'visit_history_screen.dart';
 
 class AppointmentScreen extends StatefulWidget {
   final bool showTodayOnly;
-  const AppointmentScreen({super.key, this.showTodayOnly = false});
+  final String? doctorId;
+  final String? bookedBy;
+  const AppointmentScreen({
+    super.key,
+    this.showTodayOnly = false,
+    this.doctorId,
+    this.bookedBy,
+  });
 
   @override
   State<AppointmentScreen> createState() => _AppointmentScreenState();
 }
 
 class _AppointmentScreenState extends State<AppointmentScreen> {
+  String get _effectiveDoctorId =>
+      widget.doctorId ?? FirebaseAuth.instance.currentUser!.uid;
+
   final _patientNameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _ageController = TextEditingController();
@@ -60,7 +70,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
   }
 
   Future<void> _loadPatients() async {
-    final uid = FirebaseAuth.instance.currentUser!.uid;
+    final uid = _effectiveDoctorId;
     final snapshot = await FirebaseFirestore.instance
         .collection('patients')
         .where('doctorId', isEqualTo: uid)
@@ -81,7 +91,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
   }
 
   Future<void> _autoMarkOverdueAsMissed() async {
-    final uid = FirebaseAuth.instance.currentUser!.uid;
+    final uid = _effectiveDoctorId;
     final now = DateTime.now();
 
     final scheduled = await FirebaseFirestore.instance
@@ -230,7 +240,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
     }
     setState(() => _isLoading = true);
     try {
-      final uid = FirebaseAuth.instance.currentUser!.uid;
+      final uid = _effectiveDoctorId;
       final patientName = _patientNameController.text.trim();
 
       // Check if patient already exists
@@ -281,6 +291,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
         'appointmentDate': Timestamp.fromDate(appointmentDateTime),
         'createdAt': Timestamp.now(),
         'status': 'scheduled',
+        'bookedBy': widget.bookedBy ?? 'doctor',
       });
 
       if (mounted) {
@@ -327,7 +338,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
   Future<void> _markAsMissed(
       String docId, Map<String, dynamic> appointmentData) async {
     try {
-      final uid = FirebaseAuth.instance.currentUser!.uid;
+      final uid = _effectiveDoctorId;
 
       await FirebaseFirestore.instance
           .collection('missed_appointments')
@@ -703,7 +714,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final uid = FirebaseAuth.instance.currentUser!.uid;
+    final uid = _effectiveDoctorId;
     final now = DateTime.now();
     final todayStart = DateTime(now.year, now.month, now.day);
     final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);

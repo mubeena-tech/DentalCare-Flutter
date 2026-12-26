@@ -189,6 +189,7 @@ class _QuickAppointmentScreenState extends State<QuickAppointmentScreen> {
         'reason': _reasonController.text.trim(),
         'notes': _reasonController.text.trim(),
         'status': 'scheduled',
+        'bookedBy': 'doctor',
         'createdAt': Timestamp.now(),
       });
 

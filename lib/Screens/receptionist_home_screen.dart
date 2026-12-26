@@ -199,7 +199,7 @@ class _ReceptionistHomeScreenState extends State<ReceptionistHomeScreen> {
                                 context,
                                 MaterialPageRoute(
                                     builder: (context) =>
-                                    const AppointmentScreen()),
+                                    AppointmentScreen(doctorId: _doctorId, bookedBy: 'receptionist')),
                               ),
                             ),
                           ),
@@ -566,7 +566,7 @@ class _ReceptionistHomeScreenState extends State<ReceptionistHomeScreen> {
           setState(() => _selectedIndex = index);
           if (index == 1) {
             Navigator.push(context,
-                MaterialPageRoute(builder: (context) => const AppointmentScreen()));
+                MaterialPageRoute(builder: (context) => AppointmentScreen(doctorId: _doctorId, bookedBy: 'receptionist')));
           } else if (index == 2) {
             // FIX: pass _doctorId
             Navigator.push(

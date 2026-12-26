@@ -689,6 +689,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                   'appointmentDate': Timestamp.fromDate(appointmentDateTime),
                   'reason': tempReason.text.trim(),
                   'status': 'scheduled',
+                  'bookedBy': 'doctor',
                   'createdAt': Timestamp.now(),
                 });
                 if (dialogContext.mounted) Navigator.pop(dialogContext);
