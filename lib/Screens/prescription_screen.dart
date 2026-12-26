@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../Theme/app_theme.dart';
 
 enum PaymentMethod { gpay, cash, both }
 
@@ -229,7 +230,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               title: Row(
                 children: [
-                  Icon(Icons.receipt_long, color: Colors.blue.shade700),
+                  Icon(Icons.receipt_long, color: AppColors.primary),
                   const SizedBox(width: 10),
                   const Text('Create Bill'),
                 ],
@@ -276,7 +277,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                             labelText: 'GPay Amount',
                             prefixText: '₹ ',
                             filled: true,
-                            fillColor: Colors.grey.shade100,
+                            fillColor: AppColors.background,
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
                           ),
                           onChanged: (_) => setDialogState(() {}),
@@ -293,7 +294,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                             labelText: 'Cash Amount',
                             prefixText: '₹ ',
                             filled: true,
-                            fillColor: Colors.grey.shade100,
+                            fillColor: AppColors.background,
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
                           ),
                           onChanged: (_) => setDialogState(() {}),
@@ -305,10 +306,10 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
                         margin: const EdgeInsets.only(bottom: 10),
-                        decoration: BoxDecoration(color: Colors.blue.shade50, borderRadius: BorderRadius.circular(10)),
+                        decoration: BoxDecoration(color: AppColors.softPrimary, borderRadius: BorderRadius.circular(10)),
                         child: Text(
                           'Total: ₹${_billTotal.toStringAsFixed(2)}',
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.blue.shade800),
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.primaryDark),
                         ),
                       ),
 
@@ -320,7 +321,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                       decoration: InputDecoration(
                         hintText: 'Any instructions about the patient...',
                         filled: true,
-                        fillColor: Colors.grey.shade100,
+                        fillColor: AppColors.background,
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
                       ),
                     ),
@@ -344,7 +345,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                       'notes': _billNotesController.text.trim(),
                     });
                   },
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.blue.shade700),
+                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
                   child: const Text('Confirm', style: TextStyle(color: Colors.white)),
                 ),
               ],
@@ -424,7 +425,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
-            Icon(Icons.calendar_today, color: Colors.blue.shade700),
+            Icon(Icons.calendar_today, color: AppColors.primary),
             const SizedBox(width: 10),
             const Text('Next Appointment?'),
           ],
@@ -436,12 +437,12 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
         actions: [
           ElevatedButton(
             onPressed: () => Navigator.pop(context, false),
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.grey.shade400),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.muted),
             child: const Text('No', style: TextStyle(color: Colors.white)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.blue.shade700),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
             child: const Text('Yes, Schedule', style: TextStyle(color: Colors.white)),
           ),
         ],
@@ -478,7 +479,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
             ),
             ElevatedButton(
               onPressed: () => Navigator.pop(context, true),
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.blue.shade700),
+              style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
               child: const Text('Yes, Add Appointment', style: TextStyle(color: Colors.white)),
             ),
           ],
@@ -602,12 +603,12 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.blue.shade50,
+                  color: AppColors.softPrimary,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.person, color: Colors.blue.shade700),
+                    Icon(Icons.person, color: AppColors.primary),
                     const SizedBox(width: 10),
                     Text(_selectedPatientName ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
                   ],
@@ -626,14 +627,14 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                 },
                 child: Container(
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(10)),
+                  decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
                   child: Row(
                     children: [
-                      Icon(Icons.calendar_today, color: Colors.blue.shade700),
+                      Icon(Icons.calendar_today, color: AppColors.primary),
                       const SizedBox(width: 10),
                       Text('${tempDate.day}/${tempDate.month}/${tempDate.year}'),
                       const Spacer(),
-                      Icon(Icons.arrow_drop_down, color: Colors.grey.shade600),
+                      Icon(Icons.arrow_drop_down, color: AppColors.muted),
                     ],
                   ),
                 ),
@@ -646,14 +647,14 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                 },
                 child: Container(
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(10)),
+                  decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
                   child: Row(
                     children: [
-                      Icon(Icons.access_time, color: Colors.blue.shade700),
+                      Icon(Icons.access_time, color: AppColors.primary),
                       const SizedBox(width: 10),
                       Text(tempTime.format(dialogContext)),
                       const Spacer(),
-                      Icon(Icons.arrow_drop_down, color: Colors.grey.shade600),
+                      Icon(Icons.arrow_drop_down, color: AppColors.muted),
                     ],
                   ),
                 ),
@@ -718,12 +719,12 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
         decoration: BoxDecoration(
           color: isSelected ? selectedColor : Colors.white,
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: isSelected ? selectedColor : Colors.grey.shade300, width: 2),
+          border: Border.all(color: isSelected ? selectedColor : AppColors.line, width: 2),
         ),
         child: Center(
           child: Text(
             tooth.toString(),
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: isSelected ? Colors.white : Colors.black87),
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: isSelected ? Colors.white : AppColors.ink),
           ),
         ),
       ),
@@ -735,9 +736,9 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
     final hasPatient = _selectedPatientId != null && _selectedPatientId!.isNotEmpty;
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade100,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.blue.shade700,
+        backgroundColor: AppColors.primary,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -760,12 +761,12 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
-                boxShadow: [BoxShadow(color: Colors.grey.withAlpha(25), blurRadius: 8, offset: const Offset(0, 4))],
+                boxShadow: [BoxShadow(color: AppColors.muted.withAlpha(25), blurRadius: 8, offset: const Offset(0, 4))],
               ),
               child: hasPatient
                   ? Row(
                 children: [
-                  CircleAvatar(backgroundColor: Colors.blue.shade100, child: Icon(Icons.person, color: Colors.blue.shade700)),
+                  CircleAvatar(backgroundColor: AppColors.softPrimary, child: Icon(Icons.person, color: AppColors.primary)),
                   const SizedBox(width: 12),
                   Expanded(child: Text(_selectedPatientName ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
                   TextButton(
@@ -777,11 +778,11 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                   : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(children: [Icon(Icons.person_add, color: Colors.blue.shade700), const SizedBox(width: 8), const Text('Select Patient', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))]),
+                  Row(children: [Icon(Icons.person_add, color: AppColors.primary), const SizedBox(width: 8), const Text('Select Patient', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))]),
                   const SizedBox(height: 12),
                   TextField(
                     onChanged: (value) => setState(() => _patientSearch = value.toLowerCase()),
-                    decoration: InputDecoration(hintText: 'Search patients...', prefixIcon: const Icon(Icons.search), filled: true, fillColor: Colors.grey.shade100, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none)),
+                    decoration: InputDecoration(hintText: 'Search patients...', prefixIcon: const Icon(Icons.search), filled: true, fillColor: AppColors.background, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none)),
                   ),
                   const SizedBox(height: 8),
                   ConstrainedBox(
@@ -791,7 +792,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                       children: _allPatients
                           .where((p) => p['name'].toString().toLowerCase().contains(_patientSearch))
                           .map((p) => ListTile(
-                        leading: CircleAvatar(backgroundColor: Colors.blue.shade100, child: Text(p['name'].toString().isNotEmpty ? p['name'][0].toUpperCase() : '?', style: TextStyle(color: Colors.blue.shade700))),
+                        leading: CircleAvatar(backgroundColor: AppColors.softPrimary, child: Text(p['name'].toString().isNotEmpty ? p['name'][0].toUpperCase() : '?', style: TextStyle(color: AppColors.primary))),
                         title: Text(p['name']),
                         subtitle: Text(p['phone'].toString().isEmpty ? 'No phone' : p['phone']),
                         onTap: () => setState(() { _selectedPatientId = p['id']; _selectedPatientName = p['name']; }),
@@ -806,7 +807,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                       onPressed: _showNewPatientDialog,
                       icon: const Icon(Icons.person_add_alt),
                       label: const Text('New Patient'),
-                      style: OutlinedButton.styleFrom(foregroundColor: Colors.blue.shade700, side: BorderSide(color: Colors.blue.shade700), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+                      style: OutlinedButton.styleFrom(foregroundColor: AppColors.primary, side: BorderSide(color: AppColors.primary), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
                     ),
                   ),
                 ],
@@ -845,22 +846,22 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                           label: Text(complaint, style: const TextStyle(fontSize: 12)),
                           selected: isSelected,
                           onSelected: (selected) => setState(() => selected ? _selectedComplaints.add(complaint) : _selectedComplaints.remove(complaint)),
-                          backgroundColor: Colors.grey.shade200,
-                          selectedColor: Colors.blue.shade100,
-                          checkmarkColor: Colors.blue.shade700,
+                          backgroundColor: AppColors.line,
+                          selectedColor: AppColors.softPrimary,
+                          checkmarkColor: AppColors.primary,
                         );
                       }).toList(),
                     ),
                     const SizedBox(height: 12),
                     TextField(
                       onChanged: (value) => setState(() => _otherComplaint = value),
-                      decoration: InputDecoration(hintText: 'Other complaint (if any)', filled: true, fillColor: Colors.grey.shade100, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none), prefixIcon: const Icon(Icons.edit_note, size: 18)),
+                      decoration: InputDecoration(hintText: 'Other complaint (if any)', filled: true, fillColor: AppColors.background, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none), prefixIcon: const Icon(Icons.edit_note, size: 18)),
                       maxLines: 2,
                     ),
                     const SizedBox(height: 12),
                     TextField(
                       controller: _chiefComplaintController,
-                      decoration: InputDecoration(hintText: 'Additional notes...', filled: true, fillColor: Colors.grey.shade100, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none)),
+                      decoration: InputDecoration(hintText: 'Additional notes...', filled: true, fillColor: AppColors.background, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none)),
                       maxLines: 2,
                     ),
                   ],
@@ -879,18 +880,18 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Selected: ${_selectedTeeth.length} tooth${_selectedTeeth.length != 1 ? 's' : ''}', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.blue.shade700, fontSize: 13)),
+                        Text('Selected: ${_selectedTeeth.length} tooth${_selectedTeeth.length != 1 ? 's' : ''}', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary, fontSize: 13)),
                         if (_selectedTeeth.isNotEmpty) TextButton(onPressed: _clearAllTeeth, child: const Text('Clear All')),
                       ],
                     ),
                     const SizedBox(height: 8),
                     Container(
                       padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(color: Colors.blue.shade50, borderRadius: BorderRadius.circular(12)),
+                      decoration: BoxDecoration(color: AppColors.softPrimary, borderRadius: BorderRadius.circular(12)),
                       child: Column(children: [
-                        const Text('UPPER TEETH', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.blue)),
+                        const Text('UPPER TEETH', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.primary)),
                         const SizedBox(height: 8),
-                        Wrap(spacing: 4, runSpacing: 4, children: _upperTeeth.map((t) => _buildToothButton(t, _selectedTeeth.contains(t), Colors.blue.shade700)).toList()),
+                        Wrap(spacing: 4, runSpacing: 4, children: _upperTeeth.map((t) => _buildToothButton(t, _selectedTeeth.contains(t), AppColors.primary)).toList()),
                       ]),
                     ),
                     const SizedBox(height: 10),
@@ -908,11 +909,11 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                         padding: const EdgeInsets.only(top: 10),
                         child: Container(
                           padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(8)),
+                          decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(8)),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Icon(Icons.info, size: 16, color: Colors.blue),
+                              const Icon(Icons.info, size: 16, color: AppColors.primary),
                               const SizedBox(width: 8),
                               Expanded(child: Text('Selected teeth: ${(_selectedTeeth.toList()..sort()).join(', ')}', style: const TextStyle(fontSize: 12))),
                             ],
@@ -940,7 +941,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                           label: Text(diagnosis, style: const TextStyle(fontSize: 12)),
                           selected: isSelected,
                           onSelected: (selected) => setState(() => selected ? _selectedDiagnosis.add(diagnosis) : _selectedDiagnosis.remove(diagnosis)),
-                          backgroundColor: Colors.grey.shade200,
+                          backgroundColor: AppColors.line,
                           selectedColor: Colors.green.shade100,
                           checkmarkColor: Colors.green.shade700,
                         );
@@ -949,7 +950,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                     const SizedBox(height: 12),
                     TextField(
                       onChanged: (value) => setState(() => _otherDiagnosis = value),
-                      decoration: InputDecoration(hintText: 'Other diagnosis (if any)', filled: true, fillColor: Colors.grey.shade100, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none), prefixIcon: const Icon(Icons.edit_note, size: 18)),
+                      decoration: InputDecoration(hintText: 'Other diagnosis (if any)', filled: true, fillColor: AppColors.background, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none), prefixIcon: const Icon(Icons.edit_note, size: 18)),
                       maxLines: 2,
                     ),
                   ],
@@ -973,7 +974,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                           label: Text(treatment, style: const TextStyle(fontSize: 12)),
                           selected: isSelected,
                           onSelected: (selected) => setState(() => selected ? _selectedTreatments.add(treatment) : _selectedTreatments.remove(treatment)),
-                          backgroundColor: Colors.grey.shade200,
+                          backgroundColor: AppColors.line,
                           selectedColor: Colors.purple.shade100,
                           checkmarkColor: Colors.purple.shade700,
                         );
@@ -982,7 +983,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                     const SizedBox(height: 12),
                     TextField(
                       onChanged: (value) => setState(() => _otherTreatment = value),
-                      decoration: InputDecoration(hintText: 'Other treatment (if any)', filled: true, fillColor: Colors.grey.shade100, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none), prefixIcon: const Icon(Icons.edit_note, size: 18)),
+                      decoration: InputDecoration(hintText: 'Other treatment (if any)', filled: true, fillColor: AppColors.background, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none), prefixIcon: const Icon(Icons.edit_note, size: 18)),
                       maxLines: 2,
                     ),
                   ],
@@ -1013,7 +1014,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                           }
                         });
                       },
-                      backgroundColor: Colors.grey.shade200,
+                      backgroundColor: AppColors.line,
                       selectedColor: Colors.orange.shade100,
                       checkmarkColor: Colors.orange.shade700,
                     );
@@ -1039,7 +1040,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                           return Container(
                             margin: const EdgeInsets.only(bottom: 8),
                             padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(color: Colors.blue.shade50, borderRadius: BorderRadius.circular(10)),
+                            decoration: BoxDecoration(color: AppColors.softPrimary, borderRadius: BorderRadius.circular(10)),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -1049,8 +1050,8 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                                     children: [
                                       Text(med['medicine'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                                       const SizedBox(height: 4),
-                                      Text('Dosage: ${med['dosage']}', style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
-                                      Text('Duration: ${med['duration']}', style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
+                                      Text('Dosage: ${med['dosage']}', style: TextStyle(color: AppColors.muted, fontSize: 12)),
+                                      Text('Duration: ${med['duration']}', style: TextStyle(color: AppColors.muted, fontSize: 12)),
                                       const SizedBox(height: 4),
                                       Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -1068,19 +1069,19 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                       ),
                       const SizedBox(height: 12),
                     ],
-                    TextField(controller: _medicineController, decoration: InputDecoration(hintText: 'Medicine name', filled: true, fillColor: Colors.grey.shade100, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none))),
+                    TextField(controller: _medicineController, decoration: InputDecoration(hintText: 'Medicine name', filled: true, fillColor: AppColors.background, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none))),
                     const SizedBox(height: 8),
-                    TextField(controller: _dosageController, decoration: InputDecoration(hintText: 'Dosage (e.g. 1-0-1)', filled: true, fillColor: Colors.grey.shade100, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none))),
+                    TextField(controller: _dosageController, decoration: InputDecoration(hintText: 'Dosage (e.g. 1-0-1)', filled: true, fillColor: AppColors.background, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none))),
                     const SizedBox(height: 8),
-                    TextField(controller: _durationController, decoration: InputDecoration(hintText: 'Duration (e.g. 5 days)', filled: true, fillColor: Colors.grey.shade100, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none))),
+                    TextField(controller: _durationController, decoration: InputDecoration(hintText: 'Duration (e.g. 5 days)', filled: true, fillColor: AppColors.background, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none))),
                     const SizedBox(height: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(10)),
+                      decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(children: [const Icon(Icons.restaurant, size: 18, color: Colors.grey), const SizedBox(width: 8), const Text('Take:', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500))]),
+                          Row(children: [const Icon(Icons.restaurant, size: 18, color: AppColors.muted), const SizedBox(width: 8), const Text('Take:', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500))]),
                           Row(
                             children: [
                               Flexible(child: Row(mainAxisSize: MainAxisSize.min, children: [Radio(value: 'Before Food', groupValue: _selectedTiming, onChanged: (value) => setState(() => _selectedTiming = value!), activeColor: Colors.orange), const Flexible(child: Text('Before Food', style: TextStyle(fontSize: 12)))])),
@@ -1097,7 +1098,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                         onPressed: _addMedication,
                         icon: const Icon(Icons.add),
                         label: const Text('Add Medicine'),
-                        style: OutlinedButton.styleFrom(foregroundColor: Colors.blue.shade700, side: BorderSide(color: Colors.blue.shade700), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+                        style: OutlinedButton.styleFrom(foregroundColor: AppColors.primary, side: BorderSide(color: AppColors.primary), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
                       ),
                     ),
                   ],
@@ -1112,7 +1113,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                 icon: Icons.tips_and_updates,
                 child: TextField(
                   controller: _adviceController,
-                  decoration: InputDecoration(hintText: 'e.g. Eat soft food, avoid cold drinks, rest...', filled: true, fillColor: Colors.grey.shade100, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none)),
+                  decoration: InputDecoration(hintText: 'e.g. Eat soft food, avoid cold drinks, rest...', filled: true, fillColor: AppColors.background, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none)),
                   maxLines: 3,
                 ),
               ),
@@ -1130,7 +1131,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                       ? const CircularProgressIndicator(color: Colors.white)
                       : const Text('Send to Receptionist', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white)),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue.shade700,
+                    backgroundColor: AppColors.primary,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
@@ -1151,12 +1152,12 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.grey.withAlpha(25), blurRadius: 8, offset: const Offset(0, 4))],
+        boxShadow: [BoxShadow(color: AppColors.muted.withAlpha(25), blurRadius: 8, offset: const Offset(0, 4))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [Icon(icon, color: Colors.blue.shade700, size: 20), const SizedBox(width: 8), Expanded(child: Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.blue.shade700)))]),
+          Row(children: [Icon(icon, color: AppColors.primary, size: 20), const SizedBox(width: 8), Expanded(child: Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.primary)))]),
           const Divider(),
           child,
         ],

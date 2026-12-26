@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'patient_detail_screen.dart';
 import 'add_patient_screen.dart';
+import '../Theme/app_theme.dart';
 
 class PatientListScreen extends StatefulWidget {
   const PatientListScreen({super.key});
@@ -26,9 +27,9 @@ class _PatientListScreenState extends State<PatientListScreen> {
     final uid = FirebaseAuth.instance.currentUser?.uid;
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade100,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.blue.shade700,
+        backgroundColor: AppColors.primary,
         title: const Text(
           'My Patients',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
@@ -43,7 +44,7 @@ class _PatientListScreenState extends State<PatientListScreen> {
               // Search Bar
               Container(
                 padding: const EdgeInsets.all(16),
-                color: Colors.blue.shade700,
+                color: AppColors.primary,
                 child: TextField(
                   controller: _searchController,
                   onChanged: (value) {
@@ -107,13 +108,13 @@ class _PatientListScreenState extends State<PatientListScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(Icons.people_outline,
-                                size: 64, color: Colors.grey.shade400),
+                                size: 64, color: AppColors.muted),
                             const SizedBox(height: 16),
                             Text(
                               _searchQuery.isEmpty
                                   ? 'No patients added yet'
                                   : 'No patients found for "$_searchQuery"',
-                              style: TextStyle(color: Colors.grey.shade600),
+                              style: TextStyle(color: AppColors.muted),
                             ),
                             if (_searchQuery.isEmpty) ...[
                               const SizedBox(height: 16),
@@ -130,7 +131,7 @@ class _PatientListScreenState extends State<PatientListScreen> {
                                 icon: const Icon(Icons.add),
                                 label: const Text('Add Patient'),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.blue.shade700,
+                                  backgroundColor: AppColors.primary,
                                   foregroundColor: Colors.white,
                                 ),
                               ),
@@ -149,7 +150,7 @@ class _PatientListScreenState extends State<PatientListScreen> {
                               Text(
                                 '${patients.length} patient${patients.length == 1 ? '' : 's'}',
                                 style: TextStyle(
-                                  color: Colors.grey.shade600,
+                                  color: AppColors.muted,
                                   fontSize: 13,
                                 ),
                               ),
@@ -175,7 +176,7 @@ class _PatientListScreenState extends State<PatientListScreen> {
                                   borderRadius: BorderRadius.circular(12),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.grey.withAlpha(25),
+                                      color: AppColors.muted.withAlpha(25),
                                       blurRadius: 8,
                                       offset: const Offset(0, 4),
                                     ),
@@ -195,11 +196,11 @@ class _PatientListScreenState extends State<PatientListScreen> {
                                     );
                                   },
                                   leading: CircleAvatar(
-                                    backgroundColor: Colors.blue.shade100,
+                                    backgroundColor: AppColors.softPrimary,
                                     child: Text(
                                       name.substring(0, 1).toUpperCase(),
                                       style: TextStyle(
-                                        color: Colors.blue.shade700,
+                                        color: AppColors.primary,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
@@ -214,7 +215,7 @@ class _PatientListScreenState extends State<PatientListScreen> {
                                         ? phone
                                         : '${data['gender'] ?? 'N/A'} • ${data['age'] ?? 'N/A'} years',
                                     style: TextStyle(
-                                        color: Colors.grey.shade600),
+                                        color: AppColors.muted),
                                   ),
                                 ),
                               );
@@ -239,7 +240,7 @@ class _PatientListScreenState extends State<PatientListScreen> {
             ),
           );
         },
-        backgroundColor: Colors.blue.shade700,
+        backgroundColor: AppColors.primary,
         child: const Icon(Icons.add, color: Colors.white),
       ),
     );

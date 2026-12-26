@@ -5,6 +5,7 @@ import 'prescription_screen.dart';
 import 'visit_history_screen.dart';
 import 'edit_patient_screen.dart';
 import 'quick_appointment_screen.dart';
+import '../Theme/app_theme.dart';
 
 class PatientDetailScreen extends StatefulWidget {
   final String patientId;
@@ -133,12 +134,12 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
             child: Text(
               '$label:',
               style: const TextStyle(
-                  fontWeight: FontWeight.w500, color: Colors.grey),
+                  fontWeight: FontWeight.w500, color: AppColors.muted),
             ),
           ),
           Expanded(
             child:
-            Text(value, style: const TextStyle(color: Colors.black87)),
+            Text(value, style: const TextStyle(color: AppColors.ink)),
           ),
         ],
       ),
@@ -148,9 +149,9 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey.shade100,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.blue.shade700,
+        backgroundColor: AppColors.primary,
         title: Text(
           data['name'] ?? 'Patient Details',
           style: const TextStyle(
@@ -190,7 +191,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [Color(0xFF0F52BA), Color(0xFF40E0D0)],
+                          colors: [AppColors.primaryDark, AppColors.primary],
                         ),
                         borderRadius: BorderRadius.circular(16),
                       ),
@@ -206,7 +207,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                               style: TextStyle(
                                 fontSize: 36,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.blue.shade700,
+                                color: AppColors.primary,
                               ),
                             ),
                           ),
@@ -275,7 +276,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                                 style: TextStyle(
                                     color: Colors.white, fontSize: 11)),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.blue,
+                              backgroundColor: AppColors.primary,
                               padding: const EdgeInsets.all(12),
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(12)),
@@ -375,7 +376,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: Colors.grey.withAlpha(25),
+                color: AppColors.muted.withAlpha(25),
                 blurRadius: 8,
                 offset: const Offset(0, 4),
               ),
@@ -446,7 +447,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withAlpha(25),
+            color: AppColors.muted.withAlpha(25),
             blurRadius: 8,
             offset: const Offset(0, 4),
           ),
@@ -460,7 +461,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: Colors.blue.shade700,
+              color: AppColors.primary,
             ),
           ),
           const Divider(),
@@ -476,7 +477,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: Colors.blue.shade300, size: 20),
+          Icon(icon, color: AppColors.midPrimary, size: 20),
           const SizedBox(width: 12),
           Text(
             '$label: ',
@@ -487,7 +488,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
             child: Text(
               value,
               style: TextStyle(
-                  color: Colors.grey.shade700, fontSize: 14),
+                  color: AppColors.ink, fontSize: 14),
             ),
           ),
         ],
@@ -510,9 +511,9 @@ class FullTreatmentHistoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey.shade100,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.blue.shade700,
+        backgroundColor: AppColors.primary,
         title: Text(
           'History - $patientName',
           style: const TextStyle(
@@ -539,12 +540,12 @@ class FullTreatmentHistoryScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.medical_services,
-                      size: 64, color: Colors.grey),
+                      size: 64, color: AppColors.muted),
                   SizedBox(height: 16),
                   Text('No treatment history yet'),
                   SizedBox(height: 8),
                   Text('Add treatment using + button',
-                      style: TextStyle(color: Colors.grey)),
+                      style: TextStyle(color: AppColors.muted)),
                 ],
               ),
             );
@@ -618,9 +619,9 @@ class FullTreatmentHistoryScreen extends StatelessWidget {
                           ),
                           child: ExpansionTile(
                             leading: CircleAvatar(
-                              backgroundColor: Colors.blue.shade100,
+                              backgroundColor: AppColors.softPrimary,
                               child: Icon(Icons.medical_services,
-                                  color: Colors.blue.shade700),
+                                  color: AppColors.primary),
                             ),
                             title: Text(
                               treatment['procedure'] ?? 'Treatment',
@@ -651,7 +652,7 @@ class FullTreatmentHistoryScreen extends StatelessWidget {
                                       const Text('Medications:',
                                           style: TextStyle(
                                               fontWeight: FontWeight.w600,
-                                              color: Colors.grey,
+                                              color: AppColors.muted,
                                               fontSize: 13)),
                                       const SizedBox(height: 6),
                                       ...medications.map((med) {
@@ -665,7 +666,7 @@ class FullTreatmentHistoryScreen extends StatelessWidget {
                                               horizontal: 10,
                                               vertical: 6),
                                           decoration: BoxDecoration(
-                                            color: Colors.blue.shade50,
+                                            color: AppColors.softPrimary,
                                             borderRadius:
                                             BorderRadius.circular(8),
                                           ),
@@ -723,12 +724,12 @@ class FullTreatmentHistoryScreen extends StatelessWidget {
             child: Text(
               '$label:',
               style: const TextStyle(
-                  fontWeight: FontWeight.w600, color: Colors.grey),
+                  fontWeight: FontWeight.w600, color: AppColors.muted),
             ),
           ),
           Expanded(
             child: Text(value,
-                style: const TextStyle(color: Colors.black87)),
+                style: const TextStyle(color: AppColors.ink)),
           ),
         ],
       ),

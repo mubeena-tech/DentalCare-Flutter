@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
+import '../Theme/app_theme.dart';
 
 class MissedHistoryScreen extends StatefulWidget {
   const MissedHistoryScreen({super.key});
@@ -16,7 +17,7 @@ class _MissedHistoryScreenState extends State<MissedHistoryScreen> {
     final uid = FirebaseAuth.instance.currentUser!.uid;
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade100,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: Colors.red.shade700,
         title: const Text(
@@ -43,7 +44,7 @@ class _MissedHistoryScreenState extends State<MissedHistoryScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.phone_missed, size: 64, color: Colors.grey),
+                  Icon(Icons.phone_missed, size: 64, color: AppColors.muted),
                   SizedBox(height: 16),
                   Text(
                     'No missed appointments',
@@ -54,7 +55,7 @@ class _MissedHistoryScreenState extends State<MissedHistoryScreen> {
                     padding: EdgeInsets.symmetric(horizontal: 32),
                     child: Text(
                       'Missed appointments will appear here',
-                      style: TextStyle(color: Colors.grey),
+                      style: TextStyle(color: AppColors.muted),
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -121,12 +122,12 @@ class _MissedHistoryScreenState extends State<MissedHistoryScreen> {
                               Text(
                                 DateFormat('dd MMM yyyy').format(missedDate),
                                 style: TextStyle(
-                                    fontSize: 11, color: Colors.grey.shade600),
+                                    fontSize: 11, color: AppColors.muted),
                               ),
                               Text(
                                 DateFormat('hh:mm a').format(missedDate),
                                 style: TextStyle(
-                                    fontSize: 11, color: Colors.grey.shade600),
+                                    fontSize: 11, color: AppColors.muted),
                               ),
                             ],
                           ),
@@ -144,13 +145,13 @@ class _MissedHistoryScreenState extends State<MissedHistoryScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               CircleAvatar(
-                                backgroundColor: Colors.blue.shade100,
+                                backgroundColor: AppColors.softPrimary,
                                 radius: 22,
                                 child: Text(
                                   (data['patientName'] as String)[0]
                                       .toUpperCase(),
                                   style: TextStyle(
-                                      color: Colors.blue.shade700,
+                                      color: AppColors.primary,
                                       fontWeight: FontWeight.bold),
                                 ),
                               ),
@@ -173,14 +174,14 @@ class _MissedHistoryScreenState extends State<MissedHistoryScreen> {
                                       'Original: ${DateFormat('dd MMM yyyy').format(originalDate)}',
                                       style: TextStyle(
                                           fontSize: 12,
-                                          color: Colors.grey.shade600),
+                                          color: AppColors.muted),
                                     ),
                                     Text(
                                       DateFormat('hh:mm a')
                                           .format(originalDate),
                                       style: TextStyle(
                                           fontSize: 12,
-                                          color: Colors.grey.shade600),
+                                          color: AppColors.muted),
                                     ),
                                   ],
                                 ),
@@ -197,7 +198,7 @@ class _MissedHistoryScreenState extends State<MissedHistoryScreen> {
                                 'Reason: ${data['reason']}',
                                 style: TextStyle(
                                     fontSize: 13,
-                                    color: Colors.grey.shade700),
+                                    color: AppColors.ink),
                               ),
                             ),
 

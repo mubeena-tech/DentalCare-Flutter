@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'login_screen.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_core/firebase_core.dart';
+import '../Theme/app_theme.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -130,7 +131,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               }
             },
             style:
-            ElevatedButton.styleFrom(backgroundColor: Colors.blue),
+            ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
             child: const Text('Save',
                 style: TextStyle(color: Colors.white)),
           ),
@@ -154,7 +155,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Row(
             children: [
-              Icon(Icons.person_add, color: Colors.blue.shade700),
+              Icon(Icons.person_add, color: AppColors.primary),
               const SizedBox(width: 8),
               const Text('Create Receptionist', style: TextStyle(fontSize: 16)),
             ],
@@ -273,7 +274,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       }
                     },
               style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue.shade700),
+                  backgroundColor: AppColors.primary),
               child: isLoading
                   ? const SizedBox(
                       width: 20,
@@ -298,7 +299,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Row(
             children: [
-              Icon(Icons.people, color: Colors.blue.shade700),
+              Icon(Icons.people, color: AppColors.primary),
               const SizedBox(width: 8),
               const Text('Receptionists', style: TextStyle(fontSize: 16)),
             ],
@@ -325,10 +326,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     final data = doc.data() as Map<String, dynamic>;
                     return ListTile(
                       leading: CircleAvatar(
-                        backgroundColor: Colors.blue.shade100,
+                        backgroundColor: AppColors.softPrimary,
                         child: Text(
                           (data['name'] ?? 'R')[0].toUpperCase(),
-                          style: TextStyle(color: Colors.blue.shade700),
+                          style: TextStyle(color: AppColors.primary),
                         ),
                       ),
                       title: Text(data['name'] ?? ''),
@@ -442,9 +443,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey.shade100,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.blue.shade700,
+        backgroundColor: AppColors.primary,
         title: const Text(
           'Doctor Profile',
           style: TextStyle(
@@ -479,8 +480,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
                   colors: [
-                    Color(0xFF0F52BA),
-                    Color(0xFF40E0D0)
+                    AppColors.primary,
+                    AppColors.primaryDark
                   ],
                 ),
                 borderRadius: BorderRadius.circular(20),
@@ -496,7 +497,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       style: const TextStyle(
                         fontSize: 42,
                         fontWeight: FontWeight.bold,
-                        color: Colors.blue,
+                        color: AppColors.primary,
                       ),
                     ),
                   ),
@@ -595,17 +596,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Row(
                       children: [
                         Icon(Icons.person_add,
-                            color: Colors.blue.shade700, size: 20),
+                            color: AppColors.primary, size: 20),
                         const SizedBox(width: 10),
                         const Expanded(
                           child: Text('Create Receptionist Account',
                               style: TextStyle(
                                   fontWeight: FontWeight.w500,
-                                  color: Colors.black87,
+                                  color: AppColors.ink,
                                   fontSize: 13)),
                         ),
                         Icon(Icons.arrow_forward_ios,
-                            color: Colors.grey.shade400, size: 14),
+                            color: AppColors.muted, size: 14),
                       ],
                     ),
                   ),
@@ -623,11 +624,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           child: Text('View Receptionists',
                               style: TextStyle(
                                   fontWeight: FontWeight.w500,
-                                  color: Colors.black87,
+                                  color: AppColors.ink,
                                   fontSize: 13)),
                         ),
                         Icon(Icons.arrow_forward_ios,
-                            color: Colors.grey.shade400, size: 14),
+                            color: AppColors.muted, size: 14),
                       ],
                     ),
                   ),
@@ -687,7 +688,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withAlpha(25),
+            color: AppColors.muted.withAlpha(25),
             blurRadius: 8,
             offset: const Offset(0, 4),
           ),
@@ -698,7 +699,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         children: [
           Row(
             children: [
-              Icon(icon, color: Colors.blue.shade700, size: 20),
+              Icon(icon, color: AppColors.primary, size: 20),
               const SizedBox(width: 8),
               // FIX: Expanded prevents title overflow
               Expanded(
@@ -707,7 +708,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Colors.blue.shade700,
+                    color: AppColors.primary,
                   ),
                 ),
               ),
@@ -726,7 +727,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: Colors.grey.shade500, size: 18),
+          Icon(icon, color: AppColors.background0, size: 18),
           const SizedBox(width: 10),
           // FIX: fixed width label replaced with Flexible to avoid overflow
           SizedBox(
@@ -735,7 +736,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               label,
               style: const TextStyle(
                 fontWeight: FontWeight.w500,
-                color: Colors.grey,
+                color: AppColors.muted,
                 fontSize: 13,
               ),
             ),
@@ -745,7 +746,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Text(
               value,
               style: const TextStyle(
-                color: Colors.black87,
+                color: AppColors.ink,
                 fontSize: 13,
               ),
               softWrap: true,

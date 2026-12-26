@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
 import 'Home_Screen.dart';
+import '../Theme/app_theme.dart';
 
 class ConsultationCompleteScreen extends StatefulWidget {
   final String patientId;
@@ -229,9 +230,9 @@ class _ConsultationCompleteScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey.shade100,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.blue.shade700,
+        backgroundColor: AppColors.primary,
         title: const Text(
           'Complete Consultation',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
@@ -255,7 +256,7 @@ class _ConsultationCompleteScreenState
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.grey.withAlpha(25),
+                          color: AppColors.muted.withAlpha(25),
                           blurRadius: 8,
                           offset: const Offset(0, 4),
                         ),
@@ -264,14 +265,14 @@ class _ConsultationCompleteScreenState
                     child: Row(
                       children: [
                         CircleAvatar(
-                          backgroundColor: Colors.blue.shade100,
+                          backgroundColor: AppColors.softPrimary,
                           radius: 30,
                           child: Text(
                             widget.patientName[0].toUpperCase(),
                             style: TextStyle(
                               fontSize: 28,
                               fontWeight: FontWeight.bold,
-                              color: Colors.blue.shade700,
+                              color: AppColors.primary,
                             ),
                           ),
                         ),
@@ -281,7 +282,7 @@ class _ConsultationCompleteScreenState
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const Text('Patient',
-                                  style: TextStyle(fontSize: 12, color: Colors.grey)),
+                                  style: TextStyle(fontSize: 12, color: AppColors.muted)),
                               Text(
                                 widget.patientName,
                                 style: const TextStyle(
@@ -304,9 +305,9 @@ class _ConsultationCompleteScreenState
                       width: double.infinity,
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: Colors.blue.shade50,
+                        color: AppColors.softPrimary,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Colors.blue.shade200),
+                        border: Border.all(color: AppColors.softPrimary),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -314,13 +315,13 @@ class _ConsultationCompleteScreenState
                           Row(
                             children: [
                               Icon(Icons.receipt_long,
-                                  color: Colors.blue.shade700, size: 20),
+                                  color: AppColors.primary, size: 20),
                               const SizedBox(width: 8),
                               Text(
                                 'Prescription Summary',
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.blue.shade700,
+                                  color: AppColors.primary,
                                   fontSize: 15,
                                 ),
                               ),
@@ -359,7 +360,7 @@ class _ConsultationCompleteScreenState
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.grey.withAlpha(25),
+                          color: AppColors.muted.withAlpha(25),
                           blurRadius: 8,
                           offset: const Offset(0, 4),
                         ),
@@ -373,7 +374,7 @@ class _ConsultationCompleteScreenState
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: Colors.blue,
+                            color: AppColors.primary,
                           ),
                         ),
                         const Divider(),
@@ -390,7 +391,7 @@ class _ConsultationCompleteScreenState
                           index: 1,
                           title: 'GPay / Online',
                           icon: Icons.qr_code_scanner,
-                          color: Colors.blue,
+                          color: AppColors.primary,
                           amountController: _gpayAmountController,
                           hintText: 'Enter amount',
                         ),
@@ -451,11 +452,11 @@ class _ConsultationCompleteScreenState
             width: 90,
             child: Text('$label:',
                 style: const TextStyle(
-                    fontWeight: FontWeight.w600, color: Colors.grey, fontSize: 13)),
+                    fontWeight: FontWeight.w600, color: AppColors.muted, fontSize: 13)),
           ),
           Expanded(
             child: Text(value,
-                style: const TextStyle(fontSize: 13, color: Colors.black87)),
+                style: const TextStyle(fontSize: 13, color: AppColors.ink)),
           ),
         ],
       ),
@@ -475,7 +476,7 @@ class _ConsultationCompleteScreenState
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         border: Border.all(
-          color: isSelected ? color : Colors.grey.shade300,
+          color: isSelected ? color : AppColors.line,
           width: isSelected ? 2 : 1,
         ),
         borderRadius: BorderRadius.circular(12),
@@ -528,7 +529,7 @@ class _ConsultationCompleteScreenState
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         border: Border.all(
-          color: isSelected ? Colors.purple : Colors.grey.shade300,
+          color: isSelected ? Colors.purple : AppColors.line,
           width: isSelected ? 2 : 1,
         ),
         borderRadius: BorderRadius.circular(12),
@@ -599,7 +600,7 @@ class _ConsultationCompleteScreenState
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         border: Border.all(
-          color: isSelected ? Colors.orange : Colors.grey.shade300,
+          color: isSelected ? Colors.orange : AppColors.line,
           width: isSelected ? 2 : 1,
         ),
         borderRadius: BorderRadius.circular(12),
@@ -628,7 +629,7 @@ class _ConsultationCompleteScreenState
             ),
             subtitle: const Text(
                 'Patient will pay later / with next appointment',
-                style: TextStyle(fontSize: 11, color: Colors.grey)),
+                style: TextStyle(fontSize: 11, color: AppColors.muted)),
             activeColor: Colors.orange,
           ),
           if (isSelected)

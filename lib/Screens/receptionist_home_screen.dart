@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'login_screen.dart';
 import 'appointment_screen.dart';
 import 'payment_history_screen.dart';
+import '../Theme/app_theme.dart';
 
 class ReceptionistHomeScreen extends StatefulWidget {
   const ReceptionistHomeScreen({super.key});
@@ -57,7 +58,7 @@ class _ReceptionistHomeScreenState extends State<ReceptionistHomeScreen> {
     }
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade100,
+      backgroundColor: AppColors.background,
       body: SingleChildScrollView(
         child: Center(
           child: ConstrainedBox(
@@ -71,7 +72,7 @@ class _ReceptionistHomeScreenState extends State<ReceptionistHomeScreen> {
                   padding: const EdgeInsets.only(
                       top: 60, left: 20, right: 20, bottom: 24),
                   decoration: BoxDecoration(
-                    color: Colors.teal.shade700,
+                    color: AppColors.primary,
                     borderRadius: const BorderRadius.only(
                       bottomLeft: Radius.circular(30),
                       bottomRight: Radius.circular(30),
@@ -194,7 +195,7 @@ class _ReceptionistHomeScreenState extends State<ReceptionistHomeScreen> {
                             child: _buildQuickAction(
                               icon: Icons.calendar_today,
                               label: 'Appointments',
-                              color: Colors.blue,
+                              color: AppColors.primary,
                               onTap: () => Navigator.push(
                                 context,
                                 MaterialPageRoute(
@@ -264,7 +265,7 @@ class _ReceptionistHomeScreenState extends State<ReceptionistHomeScreen> {
                             ),
                             child: Text('See All',
                                 style:
-                                TextStyle(color: Colors.teal.shade700)),
+                                TextStyle(color: AppColors.primary)),
                           ),
                         ],
                       ),
@@ -341,7 +342,7 @@ class _ReceptionistHomeScreenState extends State<ReceptionistHomeScreen> {
                                   subtitle: Text(
                                       'Dr. ${data['doctorName'] ?? ''}',
                                       style: TextStyle(
-                                          color: Colors.grey.shade600,
+                                          color: AppColors.muted,
                                           fontSize: 12)),
                                   trailing: Container(
                                     padding: const EdgeInsets.symmetric(
@@ -475,7 +476,7 @@ class _ReceptionistHomeScreenState extends State<ReceptionistHomeScreen> {
                               child: const Column(
                                 children: [
                                   Icon(Icons.calendar_today,
-                                      size: 48, color: Colors.grey),
+                                      size: 48, color: AppColors.muted),
                                   SizedBox(height: 8),
                                   Text("No appointments today"),
                                 ],
@@ -498,12 +499,12 @@ class _ReceptionistHomeScreenState extends State<ReceptionistHomeScreen> {
                                     borderRadius: BorderRadius.circular(12)),
                                 child: ListTile(
                                   leading: CircleAvatar(
-                                    backgroundColor: Colors.teal.shade100,
+                                    backgroundColor: AppColors.softPrimary,
                                     child: Text(
                                         (data['patientName'] ?? 'P')[0]
                                             .toUpperCase(),
                                         style: TextStyle(
-                                            color: Colors.teal.shade700,
+                                            color: AppColors.primary,
                                             fontWeight: FontWeight.bold)),
                                   ),
                                   title: Text(data['patientName'] ?? '',
@@ -584,8 +585,8 @@ class _ReceptionistHomeScreenState extends State<ReceptionistHomeScreen> {
           }
         },
         type: BottomNavigationBarType.fixed,
-        selectedItemColor: Colors.teal.shade700,
-        unselectedItemColor: Colors.grey,
+        selectedItemColor: AppColors.primary,
+        unselectedItemColor: AppColors.muted,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
           BottomNavigationBarItem(
@@ -694,12 +695,12 @@ class ReceptionistTasksScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                      color: Colors.blue.shade50,
+                      color: AppColors.softPrimary,
                       borderRadius: BorderRadius.circular(8)),
                   child: Row(
                     children: [
                       Icon(Icons.person,
-                          color: Colors.blue.shade700, size: 16),
+                          color: AppColors.primary, size: 16),
                       const SizedBox(width: 6),
                       Text('Dr. ${data['doctorName'] ?? ''}',
                           style: const TextStyle(
@@ -715,7 +716,7 @@ class ReceptionistTasksScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                        color: Colors.grey.shade50,
+                        color: AppColors.background,
                         borderRadius: BorderRadius.circular(8)),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -755,7 +756,7 @@ class ReceptionistTasksScreen extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Text('(assigned by doctor)',
-                          style: TextStyle(fontSize: 11, color: Colors.grey.shade600)),
+                          style: TextStyle(fontSize: 11, color: AppColors.muted)),
                     ],
                   ),
                 ),
@@ -782,12 +783,12 @@ class ReceptionistTasksScreen extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           decoration: BoxDecoration(
                             color:
-                            isSelected ? Colors.green : Colors.grey.shade100,
+                            isSelected ? Colors.green : AppColors.background,
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
                                 color: isSelected
                                     ? Colors.green
-                                    : Colors.grey.shade300),
+                                    : AppColors.line),
                           ),
                           child: Column(
                             children: [
@@ -799,7 +800,7 @@ class ReceptionistTasksScreen extends StatelessWidget {
                                     : Icons.compare_arrows,
                                 color: isSelected
                                     ? Colors.white
-                                    : Colors.grey.shade600,
+                                    : AppColors.muted,
                                 size: 18,
                               ),
                               const SizedBox(height: 4),
@@ -809,7 +810,7 @@ class ReceptionistTasksScreen extends StatelessWidget {
                                       fontWeight: FontWeight.w600,
                                       color: isSelected
                                           ? Colors.white
-                                          : Colors.grey.shade700)),
+                                          : AppColors.ink)),
                             ],
                           ),
                         ),
@@ -831,19 +832,19 @@ class ReceptionistTasksScreen extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: markPending
                           ? Colors.orange.shade50
-                          : Colors.grey.shade50,
+                          : AppColors.background,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                           color: markPending
                               ? Colors.orange
-                              : Colors.grey.shade300,
+                              : AppColors.line,
                           width: markPending ? 2 : 1),
                     ),
                     child: Row(
                       children: [
                         Icon(Icons.pending_actions,
                             color:
-                            markPending ? Colors.orange : Colors.grey,
+                            markPending ? Colors.orange : AppColors.muted,
                             size: 20),
                         const SizedBox(width: 10),
                         Expanded(
@@ -855,11 +856,11 @@ class ReceptionistTasksScreen extends StatelessWidget {
                                       fontWeight: FontWeight.bold,
                                       color: markPending
                                           ? Colors.orange.shade800
-                                          : Colors.grey.shade700)),
+                                          : AppColors.ink)),
                               Text('Patient will pay later / next visit',
                                   style: TextStyle(
                                       fontSize: 11,
-                                      color: Colors.grey.shade600)),
+                                      color: AppColors.muted)),
                             ],
                           ),
                         ),
@@ -890,7 +891,7 @@ class ReceptionistTasksScreen extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.grey.shade100,
+                        color: AppColors.background,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Row(
@@ -1072,9 +1073,9 @@ class ReceptionistTasksScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey.shade100,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.teal.shade700,
+        backgroundColor: AppColors.primary,
         title: const Text('Payment Tasks',
             style: TextStyle(
                 color: Colors.white, fontWeight: FontWeight.bold)),
@@ -1115,7 +1116,7 @@ class ReceptionistTasksScreen extends StatelessWidget {
                             'Check your Android Studio debug console for a Firebase link — click it to create the index.',
                             textAlign: TextAlign.center,
                             style:
-                            TextStyle(fontSize: 13, color: Colors.grey),
+                            TextStyle(fontSize: 13, color: AppColors.muted),
                           ),
                         ],
                       ),
@@ -1167,12 +1168,12 @@ class ReceptionistTasksScreen extends StatelessWidget {
                           Row(
                             children: [
                               CircleAvatar(
-                                backgroundColor: Colors.teal.shade100,
+                                backgroundColor: AppColors.softPrimary,
                                 child: Text(
                                     (data['patientName'] ?? 'P')[0]
                                         .toUpperCase(),
                                     style: TextStyle(
-                                        color: Colors.teal.shade700,
+                                        color: AppColors.primary,
                                         fontWeight: FontWeight.bold)),
                               ),
                               const SizedBox(width: 12),
@@ -1186,14 +1187,14 @@ class ReceptionistTasksScreen extends StatelessWidget {
                                             fontSize: 16)),
                                     Text('Dr. ${data['doctorName'] ?? ''}',
                                         style: TextStyle(
-                                            color: Colors.blue.shade700,
+                                            color: AppColors.primary,
                                             fontSize: 12,
                                             fontWeight: FontWeight.w500)),
                                     Text(
                                         DateFormat('dd MMM yyyy, hh:mm a')
                                             .format(date),
                                         style: TextStyle(
-                                            color: Colors.grey.shade600,
+                                            color: AppColors.muted,
                                             fontSize: 11)),
                                   ],
                                 ),
@@ -1223,7 +1224,7 @@ class ReceptionistTasksScreen extends StatelessWidget {
                             Container(
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                  color: Colors.grey.shade50,
+                                  color: AppColors.background,
                                   borderRadius: BorderRadius.circular(8)),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,

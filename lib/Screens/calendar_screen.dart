@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
+import '../Theme/app_theme.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -215,10 +216,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final isWeb = MediaQuery.of(context).size.width > 600;
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade100,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('Calendar'),
-        backgroundColor: Colors.blue.shade700,
+        backgroundColor: AppColors.primary,
         elevation: 0,
       ),
       body: _isLoading
@@ -239,7 +240,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.grey.withOpacity(0.1),
+                        color: AppColors.muted.withOpacity(0.1),
                         blurRadius: 8,
                         offset: const Offset(0, 4),
                       ),
@@ -254,7 +255,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         children: [
                           IconButton(
                             icon: Icon(Icons.chevron_left,
-                                color: Colors.blue.shade700),
+                                color: AppColors.primary),
                             onPressed: () {
                               setState(() {
                                 _focusedDay = DateTime(
@@ -273,7 +274,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           ),
                           IconButton(
                             icon: Icon(Icons.chevron_right,
-                                color: Colors.blue.shade700),
+                                color: AppColors.primary),
                             onPressed: () {
                               setState(() {
                                 _focusedDay = DateTime(
@@ -298,7 +299,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             day,
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
-                              color: Colors.grey.shade600,
+                              color: AppColors.muted,
                               fontSize: 12,
                             ),
                           ),
@@ -337,9 +338,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 color: isSelected
-                                    ? Colors.blue.shade700
+                                    ? AppColors.primary
                                     : isToday
-                                    ? Colors.blue.shade200
+                                    ? AppColors.softPrimary
                                     : Colors.transparent,
                               ),
                               child: Stack(
@@ -352,7 +353,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                           ? Colors.white
                                           : isCurrentMonth
                                           ? Colors.black
-                                          : Colors.grey.shade300,
+                                          : AppColors.line,
                                       fontWeight: isSelected
                                           ? FontWeight.bold
                                           : FontWeight.normal,
@@ -419,9 +420,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
         width: double.infinity,
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: Colors.blue.shade50,
+          color: AppColors.softPrimary,
           border: Border.all(
-            color: Colors.blue.shade300,
+            color: AppColors.midPrimary,
             width: 2,
           ),
           borderRadius: BorderRadius.circular(12),
@@ -431,7 +432,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             Icon(
               Icons.event_note,
               size: 40,
-              color: Colors.blue.shade300,
+              color: AppColors.midPrimary,
             ),
             const SizedBox(height: 8),
             Text(
@@ -439,7 +440,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 16,
-                color: Colors.blue.shade600,
+                color: AppColors.primary,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -484,7 +485,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 Text(
                   timeStr,
                   style: TextStyle(
-                    color: Colors.grey.shade600,
+                    color: AppColors.muted,
                     fontSize: 13,
                   ),
                 ),
@@ -499,7 +500,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   Text(
                     appointment['reason'],
                     style: TextStyle(
-                      color: Colors.grey.shade500,
+                      color: AppColors.background0,
                       fontSize: 12,
                     ),
                     maxLines: 1,
@@ -527,9 +528,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
       case 'missed':
         return Colors.red;
       case 'cancelled':
-        return Colors.grey;
+        return AppColors.muted;
       default:
-        return Colors.blue;
+        return AppColors.primary;
     }
   }
 

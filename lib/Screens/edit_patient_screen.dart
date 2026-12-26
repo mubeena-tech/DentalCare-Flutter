@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../Theme/app_theme.dart';
 
 class EditPatientScreen extends StatefulWidget {
   final String patientId;
@@ -88,9 +89,9 @@ class _EditPatientScreenState extends State<EditPatientScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey.shade100,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.blue.shade700,
+        backgroundColor: AppColors.primary,
         title: const Text(
           'Edit Patient',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
@@ -129,7 +130,7 @@ class _EditPatientScreenState extends State<EditPatientScreen> {
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.blue,
+                                color: AppColors.primary,
                               ),
                             ),
                             const SizedBox(height: 16),
@@ -267,7 +268,7 @@ class _EditPatientScreenState extends State<EditPatientScreen> {
                       child: ElevatedButton(
                         onPressed: _isLoading ? null : _saveChanges,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.blue.shade700,
+                          backgroundColor: AppColors.primary,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),

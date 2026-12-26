@@ -11,6 +11,7 @@ class AppColors {
   static const Color muted = Color(0xFF5F7875);
   static const Color line = Color(0xFFDDE8E5);
   static const Color softPrimary = Color(0xFFE3F1EE);
+  static const Color midPrimary = Color(0xFF9BCBC5);
   static const Color softAmber = Color(0xFFFBEFD9);
 
   // Today's appointments board

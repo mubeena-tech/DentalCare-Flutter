@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'missed_history_screen.dart';
 import 'prescription_screen.dart';
 import 'visit_history_screen.dart';
+import '../Theme/app_theme.dart';
 
 class AppointmentScreen extends StatefulWidget {
   final bool showTodayOnly;
@@ -152,7 +153,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                   }
                 },
                 child: const Text('Pick Another Day',
-                    style: TextStyle(color: Colors.blue)),
+                    style: TextStyle(color: AppColors.primary)),
               ),
               ElevatedButton(
                 onPressed: () {
@@ -210,7 +211,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                   }
                 },
                 child: const Text('Reschedule Time',
-                    style: TextStyle(color: Colors.blue)),
+                    style: TextStyle(color: AppColors.primary)),
               ),
               ElevatedButton(
                 onPressed: () {
@@ -436,7 +437,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                             TextButton(
                               onPressed: () => Navigator.pop(ctx),
                               child: const Text('OK',
-                                  style: TextStyle(color: Colors.blue)),
+                                  style: TextStyle(color: AppColors.primary)),
                             ),
                           ],
                         ),
@@ -449,18 +450,18 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade100,
+                    color: AppColors.background,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Row(
                     children: [
                       Icon(Icons.calendar_today,
-                          color: Colors.blue.shade700, size: 20),
+                          color: AppColors.primary, size: 20),
                       const SizedBox(width: 10),
                       Text(DateFormat('dd MMM yyyy').format(rescheduleDate),
                           style: const TextStyle(fontSize: 15)),
                       const Spacer(),
-                      Icon(Icons.arrow_drop_down, color: Colors.grey.shade600),
+                      Icon(Icons.arrow_drop_down, color: AppColors.muted),
                     ],
                   ),
                 ),
@@ -479,18 +480,18 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade100,
+                    color: AppColors.background,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Row(
                     children: [
                       Icon(Icons.access_time,
-                          color: Colors.blue.shade700, size: 20),
+                          color: AppColors.primary, size: 20),
                       const SizedBox(width: 10),
                       Text(rescheduleTime.format(context),
                           style: const TextStyle(fontSize: 15)),
                       const Spacer(),
-                      Icon(Icons.arrow_drop_down, color: Colors.grey.shade600),
+                      Icon(Icons.arrow_drop_down, color: AppColors.muted),
                     ],
                   ),
                 ),
@@ -688,7 +689,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
               'Completed': Colors.green,
               'Cancelled': Colors.red,
               'Rescheduled': Colors.purple,
-              'Upcoming': Colors.blue,
+              'Upcoming': AppColors.primary,
             }[option];
 
             return RadioListTile<String>(
@@ -720,9 +721,9 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
     final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade100,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.blue.shade700,
+        backgroundColor: AppColors.primary,
         title: Text(
           widget.showTodayOnly ? "Today's Appointments" : 'Appointments',
           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
@@ -759,7 +760,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? Colors.blue.shade700
+                                ? AppColors.primary
                                 : Colors.transparent,
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -769,7 +770,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                             style: TextStyle(
                               color: isSelected
                                   ? Colors.white
-                                  : Colors.grey.shade600,
+                                  : AppColors.muted,
                               fontWeight: isSelected
                                   ? FontWeight.bold
                                   : FontWeight.normal,
@@ -929,7 +930,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                               ? Icons.event_busy
                               : Icons.check_circle,
                           size: 48,
-                          color: Colors.grey.shade300,
+                          color: AppColors.line,
                         ),
                         const SizedBox(height: 12),
                         Text(
@@ -938,7 +939,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                               : _statusFilter != 'All'
                               ? 'No ${_statusFilter.toLowerCase()} appointments'
                               : 'No ${_tabs[_selectedTab].toLowerCase()} appointments',
-                          style: TextStyle(color: Colors.grey.shade500),
+                          style: TextStyle(color: AppColors.background0),
                         ),
                       ],
                     ),
@@ -980,11 +981,11 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                                     children: [
                                       Text(data['patientName'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                                       const SizedBox(height: 4),
-                                      Text(dateStr, style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
+                                      Text(dateStr, style: TextStyle(color: AppColors.muted, fontSize: 13)),
                                       if ((data['reason'] ?? '').toString().isNotEmpty)
                                         Padding(
                                           padding: const EdgeInsets.only(top: 4),
-                                          child: Text('Reason: ${data['reason']}', style: TextStyle(color: Colors.grey.shade500, fontSize: 12)),
+                                          child: Text('Reason: ${data['reason']}', style: TextStyle(color: AppColors.background0, fontSize: 12)),
                                         ),
                                     ],
                                   ),
@@ -1021,7 +1022,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                                     const SizedBox(width: 8),
                                     const Text('Missed', style: TextStyle(color: Colors.red, fontSize: 12)),
                                     const Spacer(),
-                                    Text(DateFormat('dd MMM, hh:mm a').format(date), style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
+                                    Text(DateFormat('dd MMM, hh:mm a').format(date), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                                   ],
                                 ),
                               ),
@@ -1040,7 +1041,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                                         children: [
                                           Text(data['patientName'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                                           if ((data['reason'] ?? '').toString().isNotEmpty)
-                                            Text('Reason: ${data['reason']}', style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
+                                            Text('Reason: ${data['reason']}', style: TextStyle(color: AppColors.muted, fontSize: 12)),
                                         ],
                                       ),
                                     ),
@@ -1071,8 +1072,8 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                           child: Row(
                             children: [
                               CircleAvatar(
-                                backgroundColor: Colors.blue.shade100,
-                                child: Icon(Icons.person, color: Colors.blue.shade700),
+                                backgroundColor: AppColors.softPrimary,
+                                child: Icon(Icons.person, color: AppColors.primary),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
@@ -1081,11 +1082,11 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                                   children: [
                                     Text(data['patientName'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14), maxLines: 1, overflow: TextOverflow.ellipsis),
                                     const SizedBox(height: 4),
-                                    Text(dateStr, style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
+                                    Text(dateStr, style: TextStyle(color: AppColors.muted, fontSize: 13)),
                                     if ((data['reason'] ?? '').toString().isNotEmpty)
                                       Padding(
                                         padding: const EdgeInsets.only(top: 4),
-                                        child: Text('Reason: ${data['reason']}', style: TextStyle(color: Colors.grey.shade500, fontSize: 12)),
+                                        child: Text('Reason: ${data['reason']}', style: TextStyle(color: AppColors.background0, fontSize: 12)),
                                       ),
                                   ],
                                 ),
@@ -1095,8 +1096,8 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                                 children: [
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                    decoration: BoxDecoration(color: Colors.blue.shade50, borderRadius: BorderRadius.circular(8)),
-                                    child: Text('Scheduled', style: TextStyle(color: Colors.blue.shade700, fontSize: 11, fontWeight: FontWeight.bold)),
+                                    decoration: BoxDecoration(color: AppColors.softPrimary, borderRadius: BorderRadius.circular(8)),
+                                    child: Text('Scheduled', style: TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.bold)),
                                   ),
                                   const SizedBox(height: 8),
                                   Wrap(
@@ -1151,13 +1152,13 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
-                  BoxShadow(color: Colors.grey.withOpacity(0.1), blurRadius: 8, offset: const Offset(0, 4)),
+                  BoxShadow(color: AppColors.muted.withOpacity(0.1), blurRadius: 8, offset: const Offset(0, 4)),
                 ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Add New Appointment', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.blue.shade700)),
+                  Text('Add New Appointment', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.primary)),
                   const Divider(),
                   const SizedBox(height: 8),
                   Autocomplete<Map<String, dynamic>>(
@@ -1186,7 +1187,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                           labelText: 'Patient Name *',
                           prefixIcon: const Icon(Icons.person),
                           filled: true,
-                          fillColor: Colors.grey.shade100,
+                          fillColor: AppColors.background,
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
                         ),
                       );
@@ -1207,8 +1208,8 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                                 final option = options.elementAt(index);
                                 return ListTile(
                                   leading: CircleAvatar(
-                                    backgroundColor: Colors.blue.shade100,
-                                    child: Text(option['name'].toString().isNotEmpty ? option['name'][0].toUpperCase() : '?', style: TextStyle(color: Colors.blue.shade700)),
+                                    backgroundColor: AppColors.softPrimary,
+                                    child: Text(option['name'].toString().isNotEmpty ? option['name'][0].toUpperCase() : '?', style: TextStyle(color: AppColors.primary)),
                                   ),
                                   title: Text(option['name']),
                                   subtitle: Text(option['phone'].toString().isEmpty ? 'No phone' : option['phone']),
@@ -1229,7 +1230,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                       labelText: 'Phone Number (optional)',
                       prefixIcon: const Icon(Icons.phone),
                       filled: true,
-                      fillColor: Colors.grey.shade100,
+                      fillColor: AppColors.background,
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
                     ),
                   ),
@@ -1241,7 +1242,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                       labelText: 'Age',
                       prefixIcon: const Icon(Icons.cake),
                       filled: true,
-                      fillColor: Colors.grey.shade100,
+                      fillColor: AppColors.background,
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
                     ),
                   ),
@@ -1252,7 +1253,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                       labelText: 'Gender',
                       prefixIcon: const Icon(Icons.wc),
                       filled: true,
-                      fillColor: Colors.grey.shade100,
+                      fillColor: AppColors.background,
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
                     ),
                     items: ['Not specified', 'Male', 'Female', 'Other'].map((g) => DropdownMenuItem(value: g, child: Text(g))).toList(),
@@ -1263,14 +1264,14 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                     onTap: () => _selectDate(context),
                     child: Container(
                       padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(10)),
+                      decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
                       child: Row(
                         children: [
-                          Icon(Icons.calendar_today, color: Colors.blue.shade700),
+                          Icon(Icons.calendar_today, color: AppColors.primary),
                           const SizedBox(width: 12),
                           Text(DateFormat('dd MMM yyyy').format(_selectedDate), style: const TextStyle(fontSize: 16)),
                           const Spacer(),
-                          Icon(Icons.arrow_drop_down, color: Colors.grey.shade600),
+                          Icon(Icons.arrow_drop_down, color: AppColors.muted),
                         ],
                       ),
                     ),
@@ -1280,14 +1281,14 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                     onTap: () => _selectTime(context),
                     child: Container(
                       padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(10)),
+                      decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
                       child: Row(
                         children: [
-                          Icon(Icons.access_time, color: Colors.blue.shade700),
+                          Icon(Icons.access_time, color: AppColors.primary),
                           const SizedBox(width: 12),
                           Text(_selectedTime.format(context), style: const TextStyle(fontSize: 16)),
                           const Spacer(),
-                          Icon(Icons.arrow_drop_down, color: Colors.grey.shade600),
+                          Icon(Icons.arrow_drop_down, color: AppColors.muted),
                         ],
                       ),
                     ),
@@ -1299,7 +1300,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                       labelText: 'Reason / Notes',
                       prefixIcon: const Icon(Icons.notes),
                       filled: true,
-                      fillColor: Colors.grey.shade100,
+                      fillColor: AppColors.background,
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
                     ),
                     maxLines: 2,
@@ -1311,7 +1312,7 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
                     child: ElevatedButton(
                       onPressed: _isLoading ? null : _saveAppointment,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blue.shade700,
+                        backgroundColor: AppColors.primary,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       child: _isLoading ? const CircularProgressIndicator(color: Colors.white) : const Text('Save Appointment', style: TextStyle(fontSize: 16, color: Colors.white, fontWeight: FontWeight.bold)),

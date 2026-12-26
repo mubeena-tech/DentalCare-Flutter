@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
+import '../Theme/app_theme.dart';
 
 class VisitHistoryScreen extends StatefulWidget {
   final String patientId;
@@ -23,9 +24,9 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey.shade100,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.blue.shade700,
+        backgroundColor: AppColors.primary,
         // FIX: ellipsis on long patient names
         title: Text(
           'History - ${widget.patientName}',
@@ -106,7 +107,7 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Icon(Icons.error_outline,
-                    size: 48, color: Colors.grey),
+                    size: 48, color: AppColors.muted),
                 const SizedBox(height: 16),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -125,7 +126,7 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(Icons.medical_services,
-                    size: 48, color: Colors.grey),
+                    size: 48, color: AppColors.muted),
                 SizedBox(height: 16),
                 Text('No prescriptions found'),
               ],
@@ -158,7 +159,7 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: AppColors.muted.withOpacity(0.1),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -171,7 +172,7 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.blue.shade50,
+              color: AppColors.softPrimary,
               borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(12),
                 topRight: Radius.circular(12),
@@ -180,7 +181,7 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
             child: Row(
               children: [
                 const Icon(Icons.description,
-                    color: Colors.blue, size: 20),
+                    color: AppColors.primary, size: 20),
                 const SizedBox(width: 8),
                 // FIX: Expanded so date doesn't overflow
                 Expanded(
@@ -214,12 +215,12 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
                 Text(
                   DateFormat('dd MMM yyyy').format(createdAt),
                   style: TextStyle(
-                      color: Colors.grey.shade600, fontSize: 11),
+                      color: AppColors.muted, fontSize: 11),
                 ),
                 Text(
                   DateFormat('hh:mm a').format(createdAt),
                   style: TextStyle(
-                      color: Colors.grey.shade600, fontSize: 11),
+                      color: AppColors.muted, fontSize: 11),
                 ),
               ],
             ),
@@ -254,12 +255,12 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
               height: 34,
               decoration: BoxDecoration(
                 color: isUpper
-                    ? Colors.blue.shade100
+                    ? AppColors.softPrimary
                     : Colors.green.shade100,
                 borderRadius: BorderRadius.circular(6),
                 border: Border.all(
                   color: isUpper
-                      ? Colors.blue.shade400
+                      ? AppColors.midPrimary
                       : Colors.green.shade400,
                 ),
               ),
@@ -270,7 +271,7 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
                     fontWeight: FontWeight.bold,
                     fontSize: 11,
                     color: isUpper
-                        ? Colors.blue.shade700
+                        ? AppColors.primary
                         : Colors.green.shade700,
                   ),
                 ),
@@ -282,7 +283,7 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
         Text(
           '${list.length} ${list.length == 1 ? 'tooth' : 'teeth'} affected',
           style:
-          TextStyle(fontSize: 11, color: Colors.grey.shade500),
+          TextStyle(fontSize: 11, color: AppColors.background0),
         ),
       ],
     );
@@ -354,7 +355,7 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
           margin: const EdgeInsets.only(bottom: 4),
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.blue.shade50,
+            color: AppColors.softPrimary,
             borderRadius: BorderRadius.circular(8),
           ),
           child: Column(
@@ -443,7 +444,7 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Icon(Icons.error_outline,
-                    size: 48, color: Colors.grey),
+                    size: 48, color: AppColors.muted),
                 const SizedBox(height: 16),
                 Padding(
                   padding:
@@ -463,7 +464,7 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(Icons.medical_services,
-                    size: 48, color: Colors.grey),
+                    size: 48, color: AppColors.muted),
                 SizedBox(height: 16),
                 Text('No treatments found'),
               ],
@@ -494,7 +495,7 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: AppColors.muted.withOpacity(0.1),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -526,7 +527,7 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
                   Text('Date: ${data['date'] ?? ''}',
                       style: TextStyle(
                           fontSize: 12,
-                          color: Colors.grey.shade600)),
+                          color: AppColors.muted)),
                   const SizedBox(height: 4),
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -550,7 +551,7 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
             GestureDetector(
               onTap: () => _showTreatmentDetails(data),
               child: const Icon(Icons.chevron_right,
-                  color: Colors.grey),
+                  color: AppColors.muted),
             ),
           ],
         ),
@@ -577,7 +578,7 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
             borderRadius: BorderRadius.circular(16)),
         title: const Row(
           children: [
-            Icon(Icons.receipt_long, color: Colors.blue),
+            Icon(Icons.receipt_long, color: AppColors.primary),
             SizedBox(width: 8),
             Text('Treatment Details',
                 style: TextStyle(fontSize: 16)),
@@ -607,7 +608,7 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
                   const Text('Medications:',
                       style: TextStyle(
                           fontWeight: FontWeight.w600,
-                          color: Colors.grey)),
+                          color: AppColors.muted)),
                   const SizedBox(height: 4),
                   ...medications.map((med) {
                     final m = med as Map<String, dynamic>;
@@ -653,7 +654,7 @@ class _VisitHistoryScreenState extends State<VisitHistoryScreen> {
             child: Text('$label:',
                 style: const TextStyle(
                     fontWeight: FontWeight.w600,
-                    color: Colors.grey,
+                    color: AppColors.muted,
                     fontSize: 13)),
           ),
           // FIX: Expanded so long values wrap instead of overflow

@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
 import 'home_screen.dart';
+import '../Theme/app_theme.dart';
 
 class QuickAppointmentScreen extends StatefulWidget {
   final String patientId;
@@ -67,7 +68,7 @@ class _QuickAppointmentScreenState extends State<QuickAppointmentScreen> {
                     setState(() => _selectedDate = repicked);
                   }
                 },
-                child: const Text('Pick Another Day', style: TextStyle(color: Colors.blue)),
+                child: const Text('Pick Another Day', style: TextStyle(color: AppColors.primary)),
               ),
               ElevatedButton(
                 onPressed: () {
@@ -119,7 +120,7 @@ class _QuickAppointmentScreenState extends State<QuickAppointmentScreen> {
                     setState(() => _selectedTime = repicked);
                   }
                 },
-                child: const Text('Pick Another Time', style: TextStyle(color: Colors.blue)),
+                child: const Text('Pick Another Time', style: TextStyle(color: AppColors.primary)),
               ),
               ElevatedButton(
                 onPressed: () {
@@ -216,9 +217,9 @@ class _QuickAppointmentScreenState extends State<QuickAppointmentScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey.shade100,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.blue.shade700,
+        backgroundColor: AppColors.primary,
         title: const Text(
           'Schedule Appointment',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
@@ -242,7 +243,7 @@ class _QuickAppointmentScreenState extends State<QuickAppointmentScreen> {
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.grey.withOpacity(0.1),
+                          color: AppColors.muted.withOpacity(0.1),
                           blurRadius: 8,
                           offset: const Offset(0, 4),
                         ),
@@ -251,14 +252,14 @@ class _QuickAppointmentScreenState extends State<QuickAppointmentScreen> {
                     child: Row(
                       children: [
                         CircleAvatar(
-                          backgroundColor: Colors.blue.shade100,
+                          backgroundColor: AppColors.softPrimary,
                           radius: 25,
                           child: Text(
                             widget.patientName[0].toUpperCase(),
                             style: TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
-                              color: Colors.blue.shade700,
+                              color: AppColors.primary,
                             ),
                           ),
                         ),
@@ -269,7 +270,7 @@ class _QuickAppointmentScreenState extends State<QuickAppointmentScreen> {
                             children: [
                               const Text(
                                 'Selected Patient',
-                                style: TextStyle(fontSize: 12, color: Colors.grey),
+                                style: TextStyle(fontSize: 12, color: AppColors.muted),
                               ),
                               Text(
                                 widget.patientName,
@@ -297,7 +298,7 @@ class _QuickAppointmentScreenState extends State<QuickAppointmentScreen> {
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.grey.withOpacity(0.1),
+                          color: AppColors.muted.withOpacity(0.1),
                           blurRadius: 8,
                           offset: const Offset(0, 4),
                         ),
@@ -311,7 +312,7 @@ class _QuickAppointmentScreenState extends State<QuickAppointmentScreen> {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Colors.blue,
+                            color: AppColors.primary,
                           ),
                         ),
                         const Divider(),
@@ -321,19 +322,19 @@ class _QuickAppointmentScreenState extends State<QuickAppointmentScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
-                              color: Colors.grey.shade100,
+                              color: AppColors.background,
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Row(
                               children: [
-                                Icon(Icons.calendar_today, color: Colors.blue.shade700),
+                                Icon(Icons.calendar_today, color: AppColors.primary),
                                 const SizedBox(width: 12),
                                 Text(
                                   DateFormat('dd MMM yyyy').format(_selectedDate),
                                   style: const TextStyle(fontSize: 16),
                                 ),
                                 const Spacer(),
-                                Icon(Icons.arrow_drop_down, color: Colors.grey.shade600),
+                                Icon(Icons.arrow_drop_down, color: AppColors.muted),
                               ],
                             ),
                           ),
@@ -344,19 +345,19 @@ class _QuickAppointmentScreenState extends State<QuickAppointmentScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
-                              color: Colors.grey.shade100,
+                              color: AppColors.background,
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Row(
                               children: [
-                                Icon(Icons.access_time, color: Colors.blue.shade700),
+                                Icon(Icons.access_time, color: AppColors.primary),
                                 const SizedBox(width: 12),
                                 Text(
                                   _selectedTime.format(context),
                                   style: const TextStyle(fontSize: 16),
                                 ),
                                 const Spacer(),
-                                Icon(Icons.arrow_drop_down, color: Colors.grey.shade600),
+                                Icon(Icons.arrow_drop_down, color: AppColors.muted),
                               ],
                             ),
                           ),
@@ -383,7 +384,7 @@ class _QuickAppointmentScreenState extends State<QuickAppointmentScreen> {
                     child: ElevatedButton(
                       onPressed: _isLoading ? null : _saveAppointment,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blue.shade700,
+                        backgroundColor: AppColors.primary,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),

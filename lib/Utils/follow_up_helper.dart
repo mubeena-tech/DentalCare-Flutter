@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../Theme/app_theme.dart';
 
 class FollowUpHelper {
   static Future<void> showNextAppointmentDialog(
@@ -17,7 +18,7 @@ class FollowUpHelper {
         ),
         title: Row(
           children: [
-            Icon(Icons.event_repeat, color: Colors.blue.shade700),
+            Icon(Icons.event_repeat, color: AppColors.primary),
             const SizedBox(width: 10),
             const Text('Next Appointment?'),
           ],
@@ -40,7 +41,7 @@ class FollowUpHelper {
               await _openAppointmentScheduler(context, patientId, patientName);
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blue.shade700,
+              backgroundColor: AppColors.primary,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -83,12 +84,12 @@ class FollowUpHelper {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.blue.shade50,
+                color: AppColors.softPrimary,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: const Text(
                 '💡 Keeping records helps with future medical studies and reference',
-                style: TextStyle(fontSize: 12, color: Colors.blue),
+                style: TextStyle(fontSize: 12, color: AppColors.primary),
               ),
             ),
           ],
@@ -287,7 +288,7 @@ class _AppointmentSchedulerScreenState extends State<AppointmentSchedulerScreen>
     return Scaffold(
       appBar: AppBar(
         title: const Text('Schedule Appointment'),
-        backgroundColor: Colors.blue.shade700,
+        backgroundColor: AppColors.primary,
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
@@ -339,7 +340,7 @@ class _AppointmentSchedulerScreenState extends State<AppointmentSchedulerScreen>
               child: ElevatedButton(
                 onPressed: _isLoading ? null : _scheduleAppointment,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue.shade700,
+                  backgroundColor: AppColors.primary,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),

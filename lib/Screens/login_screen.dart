@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'home_screen.dart';
 import 'receptionist_home_screen.dart';
+import '../Theme/app_theme.dart';
 
 
 class LoginScreen extends StatefulWidget {
@@ -258,7 +259,7 @@ class _LoginScreenState extends State<LoginScreen> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF0F52BA), Color(0xFF40E0D0)],
+            colors: [AppColors.primaryDark, AppColors.primary],
           ),
         ),
         child: SafeArea(
@@ -284,7 +285,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: const Padding(
                       padding: EdgeInsets.all(18),
                       child: Icon(Icons.medical_services,
-                          size: 60, color: Color(0xFF0F52BA)),
+                          size: 60, color: AppColors.primary),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -315,14 +316,14 @@ class _LoginScreenState extends State<LoginScreen> {
                               style: const TextStyle(
                                   fontSize: 22,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF0F52BA)),
+                                  color: AppColors.primary),
                               textAlign: TextAlign.center),
                           const SizedBox(height: 6),
                           Text(
                               _isLoginMode
                                   ? 'Login as Doctor or Receptionist'
                                   : 'Join as a Doctor',
-                              style: const TextStyle(color: Colors.grey),
+                              style: const TextStyle(color: AppColors.muted),
                               textAlign: TextAlign.center),
                           const SizedBox(height: 24),
 
@@ -391,7 +392,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   'Forgot Password?',
                                   style: TextStyle(
                                     fontSize: 13,
-                                    color: Color(0xFF0F52BA),
+                                    color: AppColors.primary,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -415,7 +416,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ? null
                                   : (_isLoginMode ? _login : _signUp),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF0F52BA),
+                                backgroundColor: AppColors.primary,
                                 shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12)),
                               ),
@@ -441,7 +442,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 _isLoginMode
                                     ? "Don't have an account? "
                                     : "Already have an account? ",
-                                style: const TextStyle(color: Colors.grey),
+                                style: const TextStyle(color: AppColors.muted),
                               ),
                               TextButton(
                                 onPressed: _toggleMode,
@@ -454,7 +455,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 child: Text(
                                     _isLoginMode ? 'Sign Up' : 'Login',
                                     style: const TextStyle(
-                                        color: Color(0xFF0F52BA),
+                                        color: AppColors.primary,
                                         fontWeight: FontWeight.bold)),
                               ),
                             ],

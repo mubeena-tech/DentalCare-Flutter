@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../Theme/app_theme.dart';
 
 class TreatmentStatsScreen extends StatelessWidget {
   const TreatmentStatsScreen({super.key});
@@ -38,9 +39,9 @@ class TreatmentStatsScreen extends StatelessWidget {
     final uid = FirebaseAuth.instance.currentUser!.uid;
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade100,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.blue.shade700,
+        backgroundColor: AppColors.primary,
         title: const Text(
           'Treatment Statistics',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
@@ -58,7 +59,7 @@ class TreatmentStatsScreen extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.bar_chart, size: 64, color: Colors.grey),
+                  Icon(Icons.bar_chart, size: 64, color: AppColors.muted),
                   SizedBox(height: 16),
                   Text('No treatment data yet'),
                 ],
@@ -72,7 +73,7 @@ class TreatmentStatsScreen extends StatelessWidget {
           final total = stats.values.fold(0, (a, b) => a + b);
 
           final colors = [
-            Colors.blue, Colors.purple, Colors.orange, Colors.teal,
+            AppColors.primary, Colors.purple, Colors.orange, AppColors.primary,
             Colors.green, Colors.red, Colors.pink, Colors.indigo,
           ];
 
@@ -85,8 +86,8 @@ class TreatmentStatsScreen extends StatelessWidget {
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(colors: [
-                    Colors.blue.shade700,
-                    Colors.blue.shade400,
+                    AppColors.primary,
+                    AppColors.midPrimary,
                   ]),
                   borderRadius: BorderRadius.circular(16),
                 ),
@@ -126,7 +127,7 @@ class TreatmentStatsScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.grey.withOpacity(0.08),
+                        color: AppColors.muted.withOpacity(0.08),
                         blurRadius: 8,
                         offset: const Offset(0, 4),
                       ),
@@ -171,7 +172,7 @@ class TreatmentStatsScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(4),
                         child: LinearProgressIndicator(
                           value: percent,
-                          backgroundColor: Colors.grey.shade200,
+                          backgroundColor: AppColors.line,
                           color: color,
                           minHeight: 8,
                         ),
@@ -180,7 +181,7 @@ class TreatmentStatsScreen extends StatelessWidget {
                       Text(
                         '${(percent * 100).toStringAsFixed(1)}% of all treatments',
                         style: TextStyle(
-                            fontSize: 11, color: Colors.grey.shade500),
+                            fontSize: 11, color: AppColors.background0),
                       ),
                     ],
                   ),

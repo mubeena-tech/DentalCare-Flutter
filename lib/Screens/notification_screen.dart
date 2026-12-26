@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
 import 'patient_detail_screen.dart';
+import '../Theme/app_theme.dart';
 
 class NotificationScreen extends StatefulWidget {
   const NotificationScreen({super.key});
@@ -114,7 +115,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
       case 'tomorrow':
         return Colors.orange.shade700;
       default:
-        return Colors.blue.shade700;
+        return AppColors.primary;
     }
   }
 
@@ -125,16 +126,16 @@ class _NotificationScreenState extends State<NotificationScreen> {
       case 'tomorrow':
         return Colors.orange.shade50;
       default:
-        return Colors.blue.shade50;
+        return AppColors.softPrimary;
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey.shade100,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.blue.shade700,
+        backgroundColor: AppColors.primary,
         title: const Text(
           'Notifications',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
@@ -151,19 +152,19 @@ class _NotificationScreenState extends State<NotificationScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(Icons.notifications_none,
-                  size: 80, color: Colors.grey.shade300),
+                  size: 80, color: AppColors.line),
               const SizedBox(height: 16),
               Text(
                 'No notifications',
                 style: TextStyle(
-                    color: Colors.grey.shade500, fontSize: 16),
+                    color: AppColors.background0, fontSize: 16),
               ),
               const SizedBox(height: 8),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 32),
                 child: Text(
                   'Appointment reminders will appear here',
-                  style: TextStyle(color: Colors.grey.shade400),
+                  style: TextStyle(color: AppColors.muted),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -189,7 +190,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.grey.withOpacity(0.05),
+                      color: AppColors.muted.withOpacity(0.05),
                       blurRadius: 4,
                       offset: const Offset(0, 2),
                     ),
@@ -234,7 +235,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                             notification['message'],
                             style: TextStyle(
                               fontSize: 13,
-                              color: Colors.grey.shade700,
+                              color: AppColors.ink,
                             ),
                             softWrap: true,
                           ),
@@ -246,7 +247,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                 .format(appointmentDate),
                             style: TextStyle(
                               fontSize: 11,
-                              color: Colors.grey.shade400,
+                              color: AppColors.muted,
                             ),
                           ),
                           Text(
@@ -254,7 +255,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                 .format(appointmentDate),
                             style: TextStyle(
                               fontSize: 11,
-                              color: Colors.grey.shade400,
+                              color: AppColors.muted,
                             ),
                           ),
                         ],
@@ -263,7 +264,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
 
                     const SizedBox(width: 4),
                     const Icon(Icons.chevron_right,
-                        color: Colors.grey),
+                        color: AppColors.muted),
                   ],
                 ),
               ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
+import '../Theme/app_theme.dart';
 
 class PaymentHistoryScreen extends StatefulWidget {
   // FIX: accept optional doctorId so receptionist can view doctor's payments
@@ -58,9 +59,9 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
     final uid = widget.doctorId ?? FirebaseAuth.instance.currentUser!.uid;
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade100,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.blue.shade700,
+        backgroundColor: AppColors.primary,
         title: const Text(
           'Payment History',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
@@ -108,7 +109,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                           value: _filterType,
                           icon: const Icon(Icons.filter_list,
                               color: Colors.white),
-                          dropdownColor: Colors.blue.shade700,
+                          dropdownColor: AppColors.primary,
                           items: ['All', 'Cash', 'Online']
                               .map((e) => DropdownMenuItem(
                             value: e,
@@ -149,7 +150,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                             filter,
                             style: TextStyle(
                               color: isSelected
-                                  ? Colors.blue.shade700
+                                  ? AppColors.primary
                                   : Colors.white,
                               fontWeight: isSelected
                                   ? FontWeight.bold
@@ -199,7 +200,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                         'Check Android Studio debug console for a Firebase link and click it.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                            fontSize: 13, color: Colors.grey.shade600),
+                            fontSize: 13, color: AppColors.muted),
                       ),
                     ],
                   ),
@@ -218,7 +219,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.payment, size: 64, color: Colors.grey),
+                  Icon(Icons.payment, size: 64, color: AppColors.muted),
                   SizedBox(height: 16),
                   Text('No payment records found'),
                 ],
@@ -370,12 +371,12 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(Icons.payment,
-                          size: 64, color: Colors.grey.shade300),
+                          size: 64, color: AppColors.line),
                       const SizedBox(height: 16),
                       Text(
                         'No payments for $_timeFilter',
                         style:
-                        TextStyle(color: Colors.grey.shade500),
+                        TextStyle(color: AppColors.background0),
                       ),
                     ],
                   ),
@@ -418,7 +419,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                                   ? Colors.green.shade100
                                   : isBoth
                                   ? Colors.purple.shade100
-                                  : Colors.blue.shade100,
+                                  : AppColors.softPrimary,
                               child: Icon(
                                 isCash
                                     ? Icons.currency_rupee
@@ -429,7 +430,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                                     ? Colors.green
                                     : isBoth
                                     ? Colors.purple
-                                    : Colors.blue,
+                                    : AppColors.primary,
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -451,20 +452,20 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                                         .format(date),
                                     style: TextStyle(
                                         fontSize: 12,
-                                        color: Colors.grey.shade600),
+                                        color: AppColors.muted),
                                   ),
                                   Text(
                                     DateFormat('hh:mm a').format(date),
                                     style: TextStyle(
                                         fontSize: 12,
-                                        color: Colors.grey.shade600),
+                                        color: AppColors.muted),
                                   ),
                                   if (details.isNotEmpty)
                                     Text(
                                       details,
                                       style: TextStyle(
                                           fontSize: 11,
-                                          color: Colors.grey.shade500),
+                                          color: AppColors.background0),
                                     ),
                                 ],
                               ),
@@ -479,7 +480,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                                     ? Colors.green
                                     : isBoth
                                     ? Colors.purple
-                                    : Colors.blue,
+                                    : AppColors.primary,
                               ),
                             ),
                           ],
@@ -511,9 +512,9 @@ class PatientPaymentDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey.shade100,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.blue.shade700,
+        backgroundColor: AppColors.primary,
         title: Text(
           'Payments - $patientName',
           style: const TextStyle(
@@ -559,7 +560,7 @@ class PatientPaymentDetailsScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                      colors: [Colors.blue, Colors.lightBlue]),
+                      colors: [AppColors.primary, AppColors.midPrimary]),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Column(
@@ -688,20 +689,20 @@ class PatientPaymentDetailsScreen extends StatelessWidget {
                                     DateFormat('dd MMM yyyy').format(date),
                                     style: TextStyle(
                                         fontSize: 12,
-                                        color: Colors.grey.shade600),
+                                        color: AppColors.muted),
                                   ),
                                   Text(
                                     DateFormat('hh:mm a').format(date),
                                     style: TextStyle(
                                         fontSize: 12,
-                                        color: Colors.grey.shade600),
+                                        color: AppColors.muted),
                                   ),
                                   if (details.isNotEmpty)
                                     Text(
                                       details,
                                       style: TextStyle(
                                           fontSize: 11,
-                                          color: Colors.grey.shade500),
+                                          color: AppColors.background0),
                                     ),
                                 ],
                               ),
